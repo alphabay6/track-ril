@@ -1,0 +1,34 @@
+import { NextResponse } from 'next/server';
+import { db } from '@/lib/db';
+import { verifyAuth } from '@/lib/auth';
+
+export async function GET(request: Request) {
+  try {
+    const auth = await verifyAuth(request);
+    if (!auth || auth.role !== 'ADMIN') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    
+    const result = await db.execute('SELECT * FROM stores ORDER BY code ASC');
+    return NextResponse.json({ stores: result.rows });
+  } catch (error) {
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const auth = await verifyAuth(request);
+    if (!auth || auth.role !== 'ADMIN') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    
+    const { code, name } = await request.json();
+    if (!code || !name) return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    
+    await db.execute({
+      sql: 'INSERT INTO stores (id, code, name, status, created_at, updated_at) VALUES (?, ?, ?, ?, datetime("now"), datetime("now"))',
+      args: [crypto.randomUUID(), code, name, 'ACTIVE']
+    });
+    
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}

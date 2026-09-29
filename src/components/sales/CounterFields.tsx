@@ -1,0 +1,46 @@
+'use client';
+
+import React from 'react';
+import { Input } from '../ui/Input';
+
+type CounterFieldsProps = {
+  values: any;
+  onChange: (field: string, value: any) => void;
+};
+
+export const CounterFields: React.FC<CounterFieldsProps> = ({ values, onChange }) => {
+  return (
+    <div className="space-y-4">
+      <Input
+        label="GR Value (₹)"
+        type="number"
+        value={values.grValue || ''}
+        onChange={(e) => onChange('grValue', parseFloat(e.target.value))}
+        placeholder="0.00"
+      />
+      <Input
+        label="Leads Count"
+        type="number"
+        value={values.leadsCount || ''}
+        onChange={(e) => onChange('leadsCount', parseInt(e.target.value, 10))}
+        placeholder="0"
+      />
+      <Input
+        label="Total Bill Amount (₹)"
+        type="number"
+        value={values.totalBillAmount || ''}
+        onChange={(e) => onChange('totalBillAmount', parseFloat(e.target.value))}
+        placeholder="0.00"
+      />
+      <div className="w-full mb-4">
+        <label className="block text-sm font-medium text-gray-700 mb-1">Notes (Optional)</label>
+        <textarea
+          className="input-field min-h-[100px]"
+          value={values.notes || ''}
+          onChange={(e) => onChange('notes', e.target.value)}
+          placeholder="Add any extra information here..."
+        />
+      </div>
+    </div>
+  );
+};

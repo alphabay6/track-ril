@@ -1,0 +1,230 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { Card } from '@/components/ui/Card';
+import { Table } from '@/components/ui/Table';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Modal } from '@/components/ui/Modal';
+import { Badge } from '@/components/ui/Badge';
+import { useToast } from '@/hooks/useToast';
+import { format } from 'date-fns';
+
+export default function SettingsPage() {
+  // Simple layout for Settings with Stores, Phone Models, RCP Plans
+  return (
+    <div className="space-y-8">
+      <h1 className="text-2xl font-bold text-gray-900">System Settings</h1>
+      
+      <StoreSettings />
+      <PhoneModelSettings />
+      <RcpPlanSettings />
+      <AuditLogSettings />
+    </div>
+  );
+}
+
+function StoreSettings() {
+  const [stores, setStores] = useState([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [code, setCode] = useState('');
+  const [name, setName] = useState('');
+  const { addToast } = useToast();
+
+  const fetchStores = async () => {
+    try {
+      const res = await fetch('/api/admin/settings/stores');
+      const data = await res.json();
+      if(res.ok) setStores(data.stores || []);
+    } catch (e) {}
+  };
+
+  useEffect(() => { fetchStores(); }, []);
+
+  const handleSave = async () => {
+    try {
+      const res = await fetch('/api/admin/settings/stores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, name })
+      });
+      if(res.ok) {
+        addToast('success', 'Store added');
+        setIsOpen(false);
+        fetchStores();
+      } else {
+        const data = await res.json();
+        addToast('error', data.error || 'Error adding store');
+      }
+    } catch(e) {}
+  };
+
+  const columns = [
+    { key: 'code', label: 'Code' },
+    { key: 'name', label: 'Name' },
+    { key: 'status', label: 'Status', render: (v: string) => <Badge variant={v === 'ACTIVE' ? 'success' : 'danger'}>{v}</Badge> }
+  ];
+
+  return (
+    <Card className="p-4">
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-xl font-semibold">Stores Master</h2>
+        <Button onClick={() => setIsOpen(true)}>Add Store</Button>
+      </div>
+      <Table columns={columns} data={stores} />
+      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Add Store">
+        <div className="space-y-4 mt-4">
+          <Input label="Store Code" value={code} onChange={e => setCode(e.target.value)} />
+          <Input label="Store Name" value={name} onChange={e => setName(e.target.value)} />
+          <Button onClick={handleSave}>Save</Button>
+        </div>
+      </Modal>
+    </Card>
+  );
+}
+
+function PhoneModelSettings() {
+  const [models, setModels] = useState([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [brand, setBrand] = useState('');
+  const [name, setName] = useState('');
+  const { addToast } = useToast();
+
+  const fetchModels = async () => {
+    try {
+      const res = await fetch('/api/admin/settings/phone-models');
+      const data = await res.json();
+      if(res.ok) setModels(data.models || []);
+    } catch (e) {}
+  };
+
+  useEffect(() => { fetchModels(); }, []);
+
+  const handleSave = async () => {
+    try {
+      const res = await fetch('/api/admin/settings/phone-models', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ brand, name })
+      });
+      if(res.ok) {
+        addToast('success', 'Model added');
+        setIsOpen(false);
+        fetchModels();
+      } else {
+        const data = await res.json();
+        addToast('error', data.error || 'Error adding model');
+      }
+    } catch(e) {}
+  };
+
+  const columns = [
+    { key: 'brand', label: 'Brand' },
+    { key: 'name', label: 'Model Name' },
+    { key: 'status', label: 'Status', render: (v: string) => <Badge variant={v === 'ACTIVE' ? 'success' : 'danger'}>{v}</Badge> }
+  ];
+
+  return (
+    <Card className="p-4">
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-xl font-semibold">Phone Models Master</h2>
+        <Button onClick={() => setIsOpen(true)}>Add Model</Button>
+      </div>
+      <Table columns={columns} data={models} />
+      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Add Phone Model">
+        <div className="space-y-4 mt-4">
+          <Input label="Brand" value={brand} onChange={e => setBrand(e.target.value)} />
+          <Input label="Model Name" value={name} onChange={e => setName(e.target.value)} />
+          <Button onClick={handleSave}>Save</Button>
+        </div>
+      </Modal>
+    </Card>
+  );
+}
+
+function RcpPlanSettings() {
+  const [plans, setPlans] = useState([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [amount, setAmount] = useState('');
+  const [tenure, setTenure] = useState('');
+  const { addToast } = useToast();
+
+  const fetchPlans = async () => {
+    try {
+      const res = await fetch('/api/admin/settings/rcp-plans');
+      const data = await res.json();
+      if(res.ok) setPlans(data.plans || []);
+    } catch (e) {}
+  };
+
+  useEffect(() => { fetchPlans(); }, []);
+
+  const handleSave = async () => {
+    try {
+      const res = await fetch('/api/admin/settings/rcp-plans', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, amount: Number(amount), tenureMonths: Number(tenure) })
+      });
+      if(res.ok) {
+        addToast('success', 'Plan added');
+        setIsOpen(false);
+        fetchPlans();
+      } else {
+        const data = await res.json();
+        addToast('error', data.error || 'Error adding plan');
+      }
+    } catch(e) {}
+  };
+
+  const columns = [
+    { key: 'name', label: 'Plan Name' },
+    { key: 'amount', label: 'Amount (₹)', render: (v: number) => v.toFixed(2) },
+    { key: 'tenureMonths', label: 'Tenure (Months)' },
+    { key: 'status', label: 'Status', render: (v: string) => <Badge variant={v === 'ACTIVE' ? 'success' : 'danger'}>{v}</Badge> }
+  ];
+
+  return (
+    <Card className="p-4">
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-xl font-semibold">RCP Plans Master</h2>
+        <Button onClick={() => setIsOpen(true)}>Add Plan</Button>
+      </div>
+      <Table columns={columns} data={plans} />
+      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Add RCP Plan">
+        <div className="space-y-4 mt-4">
+          <Input label="Plan Name" value={name} onChange={e => setName(e.target.value)} />
+          <Input label="Amount" type="number" value={amount} onChange={e => setAmount(e.target.value)} />
+          <Input label="Tenure (Months)" type="number" value={tenure} onChange={e => setTenure(e.target.value)} />
+          <Button onClick={handleSave}>Save</Button>
+        </div>
+      </Modal>
+    </Card>
+  );
+}
+
+function AuditLogSettings() {
+  const [logs, setLogs] = useState([]);
+
+  useEffect(() => {
+    // In a real implementation, fetch from /api/admin/audit
+    setLogs([]);
+  }, []);
+
+  const columns = [
+    { key: 'timestamp', label: 'Time', render: (v: string) => v ? format(new Date(v), 'dd-MMM-yyyy HH:mm') : '-' },
+    { key: 'userId', label: 'User ID' },
+    { key: 'action', label: 'Action' },
+    { key: 'details', label: 'Details' }
+  ];
+
+  return (
+    <Card className="p-4">
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-xl font-semibold">Audit Logs</h2>
+      </div>
+      <Table columns={columns} data={logs} />
+    </Card>
+  );
+}
