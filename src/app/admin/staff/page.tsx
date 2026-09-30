@@ -26,9 +26,16 @@ export default function StaffManagementPage() {
       const res = await fetch(`/api/admin/staff?search=${search}&page=${page}`);
       const data = await res.json();
       if (res.ok) {
-        setStaffList(data.entries || data.staff || []);
-        const total = data.total || 0;
-        const pageSize = data.pageSize || 10;
+        const entries = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.entries)
+            ? data.entries
+            : Array.isArray(data?.staff)
+              ? data.staff
+              : [];
+        setStaffList(entries);
+        const total = Array.isArray(data) ? entries.length : Number(data?.total || 0);
+        const pageSize = Number(data?.pageSize) || 10;
         setTotalPages(Math.max(1, Math.ceil(total / pageSize)));
       }
     } catch (err) {

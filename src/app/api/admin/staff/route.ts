@@ -7,14 +7,34 @@ import { createAuditLog } from '@/lib/audit';
 export async function GET(req: NextRequest) {
   try {
     await requireAdmin(req);
+    const search = req.nextUrl.searchParams.get('search')?.trim() || '';
+    const requestedPage = Number.parseInt(req.nextUrl.searchParams.get('page') || '1', 10);
+    const page = Number.isFinite(requestedPage) ? Math.max(1, requestedPage) : 1;
+    const pageSize = 10;
+    const where = search ? 'WHERE u.employee_id LIKE ? OR u.name LIKE ?' : '';
+    const searchArgs = search ? [`%${search}%`, `%${search}%`] : [];
     const sql = `
-      SELECT u.id, u.employee_id, u.name, u.role, u.status, u.store_id, s.name as store_name
+      SELECT u.id, u.employee_id AS employeeId, u.name, u.role,
+             CASE WHEN u.status = 'ACTIVE' THEN 1 ELSE 0 END AS isActive,
+             u.store_id AS storeId, s.name AS storeName
       FROM users u
       LEFT JOIN stores s ON u.store_id = s.id
+      ${where}
       ORDER BY u.name ASC
+      LIMIT ? OFFSET ?
     `;
-    const result = await db.execute(sql);
-    return NextResponse.json(result.rows, { status: 200 });
+    const [result, countResult] = await Promise.all([
+      db.execute({ sql, args: [...searchArgs, pageSize, (page - 1) * pageSize] }),
+      db.execute({
+        sql: `SELECT COUNT(*) AS total FROM users u ${where}`,
+        args: searchArgs,
+      }),
+    ]);
+    return NextResponse.json({
+      entries: result.rows,
+      total: Number(countResult.rows[0]?.total || 0),
+      pageSize,
+    }, { status: 200 });
   } catch (error) {
     return NextResponse.json({ error: 'Internal server error.' }, { status: 500 });
   }
