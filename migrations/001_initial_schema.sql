@@ -2,10 +2,10 @@
 -- Turso/libSQL (SQLite compatible)
 
 CREATE TABLE IF NOT EXISTS stores (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    store_code TEXT NOT NULL UNIQUE,
-    store_name TEXT NOT NULL,
-    active INTEGER NOT NULL DEFAULT 1,
+    id TEXT PRIMARY KEY,
+    code TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('ACTIVE', 'INACTIVE')) DEFAULT 'ACTIVE',
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
@@ -16,8 +16,8 @@ CREATE TABLE IF NOT EXISTS users (
     name TEXT NOT NULL,
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL CHECK(role IN ('ADMIN', 'STAFF')),
-    store_id INTEGER REFERENCES stores(id),
-    active INTEGER NOT NULL DEFAULT 1,
+    store_id TEXT REFERENCES stores(id),
+    status TEXT NOT NULL CHECK(status IN ('ACTIVE', 'INACTIVE')) DEFAULT 'ACTIVE',
     must_change_password INTEGER NOT NULL DEFAULT 1,
     created_by INTEGER REFERENCES users(id),
     created_at TEXT NOT NULL,
@@ -25,21 +25,23 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 CREATE TABLE IF NOT EXISTS phone_models (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT PRIMARY KEY,
     brand TEXT NOT NULL,
-    model_name TEXT NOT NULL,
-    active INTEGER NOT NULL DEFAULT 1,
+    name TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('ACTIVE', 'INACTIVE')) DEFAULT 'ACTIVE',
     created_at TEXT NOT NULL,
-    UNIQUE(brand, model_name)
+    updated_at TEXT NOT NULL,
+    UNIQUE(brand, name)
 );
 
 CREATE TABLE IF NOT EXISTS rcp_plans (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    plan_name TEXT NOT NULL,
-    default_amount REAL,
-    tenure TEXT,
-    active INTEGER NOT NULL DEFAULT 1,
-    created_at TEXT NOT NULL
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    amount REAL NOT NULL,
+    tenure_months INTEGER NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('ACTIVE', 'INACTIVE')) DEFAULT 'ACTIVE',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS targets (
@@ -59,7 +61,7 @@ CREATE TABLE IF NOT EXISTS sales_entries (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     transaction_id TEXT NOT NULL UNIQUE,
     user_id INTEGER NOT NULL REFERENCES users(id),
-    store_id INTEGER REFERENCES stores(id),
+    store_id TEXT REFERENCES stores(id),
     sale_date TEXT NOT NULL,
     pos_no TEXT NOT NULL,
     bill_no TEXT NOT NULL,
@@ -100,7 +102,7 @@ CREATE TABLE IF NOT EXISTS imei_registry (
     imei TEXT PRIMARY KEY,
     first_user_id INTEGER NOT NULL REFERENCES users(id),
     first_transaction_id TEXT NOT NULL,
-    status TEXT NOT NULL CHECK(status IN ('ACTIVE', 'RELEASED')) DEFAULT 'ACTIVE',
+    status TEXT NOT NULL CHECK(status IN ('ACTIVE', 'SOLD', 'RELEASED')) DEFAULT 'ACTIVE',
     released_by INTEGER REFERENCES users(id),
     released_at TEXT,
     release_reason TEXT,

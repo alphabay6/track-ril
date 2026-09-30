@@ -41,6 +41,7 @@ TURSO_DATABASE_URL="your-database-url"
 TURSO_AUTH_TOKEN="your-auth-token"
 SESSION_SECRET="your-secure-random-string-min-32-chars"
 ADMIN_INITIAL_PASSWORD="your-secure-initial-password"
+ADMIN_EMPLOYEE_ID="53005577" # Optional; defaults to 53005577
 \`\`\`
 
 5. Database Initialization
@@ -60,7 +61,8 @@ npm run dev
 \`\`\`
 
 ## First Login
-- Login with Employee ID `53005577` and your `ADMIN_INITIAL_PASSWORD`
+- Run `npm run db:migrate` and `npm run db:seed` against the same Turso database configured for the deployment.
+- Login with the value of `ADMIN_EMPLOYEE_ID` (or `53005577` if omitted) and `ADMIN_INITIAL_PASSWORD`.
 - You will be immediately prompted to change your password
 - Once logged in, go to the Admin Dashboard > Staff Management to create staff users
 

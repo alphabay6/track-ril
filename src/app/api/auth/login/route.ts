@@ -26,8 +26,8 @@ export async function POST(req: NextRequest) {
     const { employeeId, password } = result.data;
 
     const userResult = await db.execute({
-      sql: `SELECT id, employee_id, password_hash, role, name, store_id, active, must_change_password 
-            FROM users WHERE employee_id = ? AND active = 1`,
+      sql: `SELECT id, employee_id, password_hash, role, name, store_id, must_change_password 
+        FROM users WHERE employee_id = ? AND status = 'ACTIVE'`,
       args: [employeeId]
     });
 
