@@ -8,7 +8,10 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     const session = await requireAdmin(req);
     const id = params.id;
     const body = await req.json();
-    const { targetValue, effectiveTo } = body;
+    const { userId, periodType, targetType, targetValue, effectiveFrom, effectiveTo } = body;
+    if (targetType && targetType !== 'VALUE' && targetValue !== undefined && !Number.isInteger(targetValue)) {
+      return NextResponse.json({ error: 'Count targets must be whole numbers.' }, { status: 400 });
+    }
     const timestamp = new Date().toISOString();
 
     const beforeResult = await db.execute({ sql: `SELECT * FROM targets WHERE id = ?`, args: [id] });
@@ -20,7 +23,11 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     let sql = `UPDATE targets SET updated_at = ?`;
     const args: any[] = [timestamp];
 
+    if (userId !== undefined) { sql += `, user_id = ?`; args.push(userId); }
+    if (periodType !== undefined) { sql += `, period_type = ?`; args.push(periodType); }
+    if (targetType !== undefined) { sql += `, target_type = ?`; args.push(targetType); }
     if (targetValue !== undefined) { sql += `, target_value = ?`; args.push(targetValue); }
+    if (effectiveFrom !== undefined) { sql += `, effective_from = ?`; args.push(effectiveFrom); }
     if (effectiveTo !== undefined) { sql += `, effective_to = ?`; args.push(effectiveTo); }
 
     sql += ` WHERE id = ?`;

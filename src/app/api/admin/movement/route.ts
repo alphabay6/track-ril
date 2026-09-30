@@ -14,6 +14,7 @@ export async function GET(req: NextRequest) {
     const dateTo = searchParams.get('dateTo');
     const storeId = searchParams.get('storeId');
     const userId = searchParams.get('userId');
+    const search = searchParams.get('search')?.trim();
 
     let filterSql = "WHERE se.status = 'ACTIVE'";
     const args: any[] = [];
@@ -22,8 +23,14 @@ export async function GET(req: NextRequest) {
     if (dateTo) { filterSql += " AND se.sale_date <= ?"; args.push(dateTo); }
     if (storeId) { filterSql += " AND se.store_id = ?"; args.push(storeId); }
     if (userId) { filterSql += " AND se.user_id = ?"; args.push(userId); }
+    if (search) { filterSql += " AND (u.employee_id LIKE ? OR u.name LIKE ?)"; args.push(`%${search}%`, `%${search}%`); }
 
-    const countSql = `SELECT COUNT(*) as total FROM sales_entries se ${filterSql}`;
+    const countSql = `
+      SELECT COUNT(*) as total
+      FROM sales_entries se
+      LEFT JOIN users u ON se.user_id = u.id
+      ${filterSql}
+    `;
     const countResult = await db.execute({ sql: countSql, args });
     const total = countResult.rows[0].total as number;
 

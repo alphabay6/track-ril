@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/Spinner';
 import { useToast } from '@/hooks/useToast';
+import { useAdminFilterOptions } from '@/hooks/useAdminFilterOptions';
+import { Select } from '@/components/ui/Select';
 import { format } from 'date-fns';
 
 export default function TargetsPage() {
@@ -14,12 +16,15 @@ export default function TargetsPage() {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTarget, setSelectedTarget] = useState<any>(null);
+  const [storeId, setStoreId] = useState('');
   const { showToast } = useToast();
+  const { staffList, stores } = useAdminFilterOptions();
 
   const fetchTargets = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/admin/targets');
+      const query = storeId ? `?storeId=${encodeURIComponent(storeId)}` : '';
+      const res = await fetch(`/api/admin/targets${query}`);
       const data = await res.json();
       if (res.ok) setTargets(data.targets || []);
     } catch (err) {
@@ -31,7 +36,7 @@ export default function TargetsPage() {
 
   useEffect(() => {
     fetchTargets();
-  }, []);
+  }, [storeId]);
 
   const handleAdd = () => {
     setSelectedTarget(null);
@@ -70,11 +75,8 @@ export default function TargetsPage() {
   const columns = [
     { key: 'staffName', label: 'Staff' },
     { key: 'periodType', label: 'Period' },
-    { key: 'periodValue', label: 'Period Value' },
-    { key: 'targetValue', label: 'Total Value' },
-    { key: 'targetPhones', label: 'Phones' },
-    { key: 'targetAttach', label: 'Attach' },
-    { key: 'targetRcp', label: 'RCP' },
+    { key: 'targetType', label: 'Target Metric' },
+    { key: 'targetValue', label: 'Target' },
     { key: 'effectiveFrom', label: 'Effective From', render: (row: any) => row.effectiveFrom ? format(new Date(row.effectiveFrom), 'dd-MMM-yyyy') : '-' },
     { key: 'actions', label: 'Actions', render: (row: any) => (
       <Button variant="secondary" size="sm" onClick={() => handleEdit(row)}>Edit</Button>
@@ -86,6 +88,10 @@ export default function TargetsPage() {
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold text-gray-900">Target Management</h1>
         <Button onClick={handleAdd}>Set Targets</Button>
+      </div>
+
+      <div className="max-w-sm">
+        <Select label="Store" options={stores} value={storeId} onChange={(event) => setStoreId(event.target.value)} placeholder="All Stores" />
       </div>
 
       <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
@@ -104,7 +110,7 @@ export default function TargetsPage() {
         {isModalOpen && (
           <TargetForm 
             target={selectedTarget} 
-            staffList={[]}
+            staffList={staffList.filter((staff) => !storeId || staff.storeId === storeId)}
             onSubmit={handleSave} 
             onCancel={() => setIsModalOpen(false)} 
           />

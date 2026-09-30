@@ -29,6 +29,10 @@ function StoreSettings() {
   const [isOpen, setIsOpen] = useState(false);
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
+  const [clusterName, setClusterName] = useState('');
+  const [editingStore, setEditingStore] = useState<any>(null);
+  const [editingClusterName, setEditingClusterName] = useState('');
+  const [isClusterModalOpen, setIsClusterModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const { showToast } = useToast();
 
@@ -53,12 +57,13 @@ function StoreSettings() {
       const res = await fetch('/api/admin/settings/stores', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: code.trim(), name: name.trim() })
+        body: JSON.stringify({ code: code.trim(), name: name.trim(), clusterName: clusterName.trim() })
       });
       if(res.ok) {
         showToast('Store added', 'success');
         setCode('');
         setName('');
+        setClusterName('');
         setIsOpen(false);
         fetchStores();
       } else {
@@ -72,10 +77,40 @@ function StoreSettings() {
     }
   };
 
+  const handleSaveCluster = async () => {
+    if (!editingStore) return;
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/admin/settings/stores/${editingStore.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clusterName: editingClusterName.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update cluster');
+      showToast('Store cluster updated', 'success');
+      setIsClusterModalOpen(false);
+      setEditingStore(null);
+      await fetchStores();
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Failed to update cluster', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const columns = [
     { key: 'code', label: 'Code' },
     { key: 'name', label: 'Name' },
-    { key: 'status', label: 'Status', render: (row: any) => <Badge variant={row.status === 'ACTIVE' ? 'success' : 'danger'}>{row.status}</Badge> }
+    { key: 'cluster_name', label: 'Cluster', render: (row: any) => row.cluster_name || 'Unassigned' },
+    { key: 'status', label: 'Status', render: (row: any) => <Badge variant={row.status === 'ACTIVE' ? 'success' : 'danger'}>{row.status}</Badge> },
+    { key: 'actions', label: 'Actions', render: (row: any) => (
+      <Button size="sm" variant="secondary" onClick={() => {
+        setEditingStore(row);
+        setEditingClusterName(row.cluster_name || '');
+        setIsClusterModalOpen(true);
+      }}>Edit Cluster</Button>
+    ) }
   ];
 
   return (
@@ -89,7 +124,15 @@ function StoreSettings() {
         <div className="space-y-4 mt-4">
           <Input label="Store Code" value={code} onChange={e => setCode(e.target.value)} />
           <Input label="Store Name" value={name} onChange={e => setName(e.target.value)} />
+          <Input label="Cluster (Optional)" value={clusterName} onChange={e => setClusterName(e.target.value)} placeholder="e.g. North Mumbai" />
           <Button onClick={handleSave} loading={saving} disabled={saving}>Save</Button>
+        </div>
+      </Modal>
+      <Modal open={isClusterModalOpen} onClose={() => setIsClusterModalOpen(false)} title="Edit Store Cluster">
+        <div className="space-y-4 mt-4">
+          <p className="text-sm text-gray-600">{editingStore?.code} - {editingStore?.name}</p>
+          <Input label="Cluster Name" value={editingClusterName} onChange={e => setEditingClusterName(e.target.value)} placeholder="Leave blank for unassigned" />
+          <Button onClick={handleSaveCluster} loading={saving} disabled={saving}>Save Cluster</Button>
         </div>
       </Modal>
     </Card>

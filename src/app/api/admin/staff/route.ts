@@ -10,9 +10,20 @@ export async function GET(req: NextRequest) {
     const search = req.nextUrl.searchParams.get('search')?.trim() || '';
     const requestedPage = Number.parseInt(req.nextUrl.searchParams.get('page') || '1', 10);
     const page = Number.isFinite(requestedPage) ? Math.max(1, requestedPage) : 1;
-    const pageSize = 10;
-    const where = search ? 'WHERE u.employee_id LIKE ? OR u.name LIKE ?' : '';
-    const searchArgs = search ? [`%${search}%`, `%${search}%`] : [];
+    const requestedLimit = Number.parseInt(req.nextUrl.searchParams.get('limit') || '10', 10);
+    const pageSize = Number.isFinite(requestedLimit) ? Math.min(500, Math.max(1, requestedLimit)) : 10;
+    const storeId = req.nextUrl.searchParams.get('storeId');
+    const filters: string[] = [];
+    const filterArgs: string[] = [];
+    if (search) {
+      filters.push('(u.employee_id LIKE ? OR u.name LIKE ?)');
+      filterArgs.push(`%${search}%`, `%${search}%`);
+    }
+    if (storeId) {
+      filters.push('u.store_id = ?');
+      filterArgs.push(storeId);
+    }
+    const where = filters.length ? `WHERE ${filters.join(' AND ')}` : '';
     const sql = `
       SELECT u.id, u.employee_id AS employeeId, u.name, u.role,
              CASE WHEN u.status = 'ACTIVE' THEN 1 ELSE 0 END AS isActive,
@@ -24,10 +35,10 @@ export async function GET(req: NextRequest) {
       LIMIT ? OFFSET ?
     `;
     const [result, countResult] = await Promise.all([
-      db.execute({ sql, args: [...searchArgs, pageSize, (page - 1) * pageSize] }),
+      db.execute({ sql, args: [...filterArgs, pageSize, (page - 1) * pageSize] }),
       db.execute({
         sql: `SELECT COUNT(*) AS total FROM users u ${where}`,
-        args: searchArgs,
+        args: filterArgs,
       }),
     ]);
     return NextResponse.json({

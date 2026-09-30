@@ -1,0 +1,1 @@
+ALTER TABLE stores ADD COLUMN cluster_name TEXT NOT NULL DEFAULT '';

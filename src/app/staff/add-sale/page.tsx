@@ -94,11 +94,11 @@ export default function AddSalePage() {
         attachType: hasAttach ? values.attachType : undefined,
         attachAmount: hasAttach ? parseFloat(values.attachAmount) || 0 : undefined,
         hasRcp,
-        rcpPlan: hasRcp ? values.rcpPlan : undefined,
+        rcpPlan: undefined,
         rcpAmount: hasRcp ? parseFloat(values.rcpAmount) || 0 : undefined,
-        rcpTenure: hasRcp ? String(values.rcpTenure || '') : undefined,
+        rcpTenure: undefined,
         totalAmount: parseFloat(values.totalBillAmount) || 0,
-        grValue: parseFloat(values.grValue) || 0,
+        grValue: parseInt(values.grValue, 10) || 0,
         leadsCount: parseInt(values.leadsCount, 10) || 0,
         notes: values.notes,
       };
@@ -124,7 +124,7 @@ export default function AddSalePage() {
             rcpAmount: 'RCP amount',
             rcpTenure: 'RCP tenure',
             totalAmount: 'Total bill amount',
-            grValue: 'GR value',
+            grValue: 'GR count',
             leadsCount: 'Leads count',
           };
           const fieldErrors: Record<string, string> = {};
@@ -223,7 +223,7 @@ export default function AddSalePage() {
           {['RCP', 'BOTH'].includes(attachSelection) && (
             <div className="mt-4 p-4 border rounded">
               <h3 className="font-bold mb-2">RCP Details</h3>
-              <RcpForm values={values} onChange={onChange} errors={errors} rcpPlans={[{ label: 'Plan A', value: 'Plan A' }]} />
+              <RcpForm values={values} onChange={onChange} errors={errors} />
             </div>
           )}
         </div>
@@ -264,7 +264,7 @@ export default function AddSalePage() {
           </div>
           {attachSelection === 'RCP' && (
             <div className="mt-4 p-4 border rounded">
-              <RcpForm values={values} onChange={onChange} errors={errors} rcpPlans={[{ label: 'Plan A', value: 'Plan A' }]} />
+              <RcpForm values={values} onChange={onChange} errors={errors} />
             </div>
           )}
         </div>

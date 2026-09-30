@@ -40,7 +40,7 @@ export default function StaffDashboard() {
 
   const getMetricsArray = (metricsObj: any = {}) => {
     return Object.entries(metricsObj).map(([key, value]: [string, any]) => ({
-      title: key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1').trim(),
+      title: key === 'grCount' ? 'GR Count' : key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1').trim(),
       target: value.target || 0,
       achieved: value.achieved || 0,
       percentage: value.percentage !== undefined ? value.percentage : null,

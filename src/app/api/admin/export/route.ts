@@ -12,6 +12,7 @@ export async function GET(req: NextRequest) {
     const dateFrom = searchParams.get('dateFrom') as string;
     const dateTo = searchParams.get('dateTo') as string;
     const userId = searchParams.get('userId');
+    const storeId = searchParams.get('storeId');
 
     if (!dateFrom || !dateTo) {
       return NextResponse.json({ error: 'dateFrom and dateTo are required' }, { status: 400 });
@@ -29,6 +30,10 @@ export async function GET(req: NextRequest) {
     if (userId) {
       sql += ` AND se.user_id = ?`;
       args.push(userId);
+    }
+    if (storeId) {
+      sql += ` AND se.store_id = ?`;
+      args.push(storeId);
     }
     
     sql += ` ORDER BY se.sale_date DESC`;

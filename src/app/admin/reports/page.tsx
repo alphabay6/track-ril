@@ -2,56 +2,29 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { ReportFilters } from '@/components/admin/ReportFilters';
-import { PerformanceTable } from '@/components/admin/PerformanceTable';
-import { Tabs } from '@/components/ui/Tabs';
 import { Spinner } from '@/components/ui/Spinner';
+import { Table } from '@/components/ui/Table';
+import { StatCard } from '@/components/ui/StatCard';
+import { Tabs } from '@/components/ui/Tabs';
+import { useAdminFilterOptions } from '@/hooks/useAdminFilterOptions';
 
 export default function ReportsPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<Record<string, any>>({});
-  const [staffList, setStaffList] = useState<{ label: string; value: string }[]>([]);
-  const [stores, setStores] = useState<{ label: string; value: string }[]>([]);
-
-  // Fetch staff and stores for filter dropdowns
-  useEffect(() => {
-    const fetchFilterOptions = async () => {
-      try {
-        const [staffRes, storesRes] = await Promise.all([
-          fetch('/api/admin/staff'),
-          fetch('/api/admin/stores'),
-        ]);
-        if (staffRes.ok) {
-          const staffJson = await staffRes.json();
-          const list = (staffJson.staff || staffJson || []).map((s: any) => ({
-            label: `${s.name} (${s.employeeId})`,
-            value: s.id,
-          }));
-          setStaffList(list);
-        }
-        if (storesRes.ok) {
-          const storesJson = await storesRes.json();
-          const list = (storesJson.stores || storesJson || []).map((s: any) => ({
-            label: s.name,
-            value: s.id,
-          }));
-          setStores(list);
-        }
-      } catch (error) {
-        console.error('Failed to fetch filter options:', error);
-      }
-    };
-    fetchFilterOptions();
-  }, []);
+  const { staffList, stores } = useAdminFilterOptions();
 
   useEffect(() => {
     const fetchReports = async () => {
       setLoading(true);
       try {
         const queryParams = new URLSearchParams(
-          Object.fromEntries(Object.entries(filters).filter(([, v]) => v))
+          Object.entries(filters).reduce<Record<string, string>>((params, [key, value]) => {
+            if (value) params[key] = String(value);
+            return params;
+          }, {})
         ).toString();
-        const res = await fetch(`/api/admin/reports?${queryParams}`);
+        const res = await fetch(`/api/admin/reports/summary?${queryParams}`);
         if (res.ok) {
           const json = await res.json();
           setData(json);
@@ -70,27 +43,20 @@ export default function ReportsPage() {
   }, []);
 
   const tabs = [
-    {
-      key: 'daily',
-      label: 'Daily',
-      content: data?.daily ? (
-        <PerformanceTable data={data.daily.staff} showSummary={true} summaryData={data.daily.summary} />
-      ) : <p className="p-4 text-gray-500">No daily data available.</p>
-    },
-    {
-      key: 'weekly',
-      label: 'Weekly',
-      content: data?.weekly ? (
-        <PerformanceTable data={data.weekly.staff} showSummary={true} summaryData={data.weekly.summary} />
-      ) : <p className="p-4 text-gray-500">No weekly data available.</p>
-    },
-    {
-      key: 'monthly',
-      label: 'Monthly',
-      content: data?.monthly ? (
-        <PerformanceTable data={data.monthly.staff} showSummary={true} summaryData={data.monthly.summary} />
-      ) : <p className="p-4 text-gray-500">No monthly data available.</p>
-    }
+    { key: 'staff', label: 'Staff Performance', content: (
+      <Table columns={[
+        { key: 'name', label: 'Staff' },
+        { key: 'employeeId', label: 'Employee ID' },
+        { key: 'storeName', label: 'Store' },
+        { key: 'revenue', label: 'Value (₹)' },
+        { key: 'phones', label: 'Phones' },
+        { key: 'attach', label: 'Attach' },
+        { key: 'rcp', label: 'RCP' },
+        { key: 'grCount', label: 'GR Count' },
+        { key: 'leads', label: 'Leads' },
+        { key: 'nob', label: 'NOB' },
+      ]} data={data?.entries || []} />
+    ) }
   ];
 
   return (
@@ -107,9 +73,17 @@ export default function ReportsPage() {
       {loading ? (
         <div className="flex justify-center p-12"><Spinner size="lg" /></div>
       ) : (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <Tabs tabs={tabs} defaultTab="daily" />
-        </div>
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <StatCard title="Value" value={`₹${data?.summary?.revenue || 0}`} />
+            <StatCard title="Phones" value={data?.summary?.phones || 0} />
+            <StatCard title="GR Count" value={data?.summary?.grCount || 0} />
+            <StatCard title="Leads" value={data?.summary?.leads || 0} />
+          </div>
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+            <div className="overflow-x-auto"><Tabs tabs={tabs} defaultTab="staff" /></div>
+          </div>
+        </>
       )}
     </div>
   );

@@ -15,12 +15,12 @@ type TargetFormProps = {
 
 export const TargetForm: React.FC<TargetFormProps> = ({ target, staffList, onSubmit, onCancel }) => {
   const [values, setValues] = useState({
-    staffId: target?.staffId || '',
-    periodType: target?.periodType || 'MONTHLY',
-    targetType: target?.targetType || 'VALUE',
-    targetValue: target?.targetValue || '',
-    effectiveFrom: target?.effectiveFrom || '',
-    effectiveTo: target?.effectiveTo || '',
+    userId: String(target?.userId ?? target?.user_id ?? ''),
+    periodType: target?.periodType ?? target?.period_type ?? 'MONTHLY',
+    targetType: target?.targetType ?? target?.target_type ?? 'VALUE',
+    targetValue: target?.targetValue ?? target?.target_value ?? '',
+    effectiveFrom: target?.effectiveFrom ?? target?.effective_from ?? '',
+    effectiveTo: target?.effectiveTo ?? target?.effective_to ?? '',
   });
 
   const handleChange = (field: string, val: any) => {
@@ -29,9 +29,12 @@ export const TargetForm: React.FC<TargetFormProps> = ({ target, staffList, onSub
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const isValueTarget = values.targetType === 'VALUE';
     onSubmit({
       ...values,
-      targetValue: parseFloat(values.targetValue),
+      userId: Number(values.userId),
+      targetValue: isValueTarget ? parseFloat(values.targetValue) : parseInt(values.targetValue, 10),
+      effectiveTo: values.effectiveTo || null,
     });
   };
 
@@ -40,8 +43,8 @@ export const TargetForm: React.FC<TargetFormProps> = ({ target, staffList, onSub
       <Select
         label="Staff"
         options={staffList}
-        value={values.staffId}
-        onChange={(e) => handleChange('staffId', e.target.value)}
+        value={values.userId}
+        onChange={(e) => handleChange('userId', e.target.value)}
         required
       />
       <Select
@@ -58,20 +61,23 @@ export const TargetForm: React.FC<TargetFormProps> = ({ target, staffList, onSub
       <Select
         label="Target Type"
         options={[
-          { value: 'VALUE', label: 'Value (₹)' },
-          { value: 'PHONE_COUNT', label: 'Phone Count' },
-          { value: 'RCP_COUNT', label: 'RCP Count' },
-          { value: 'ATTACH_VALUE', label: 'Attach Value (₹)' },
-          { value: 'GR_VALUE', label: 'GR Value (₹)' },
-          { value: 'LEAD_COUNT', label: 'Lead Count' },
+          { value: 'VALUE', label: 'Sales Value (₹)' },
+          { value: 'PHONE', label: 'Phone Count' },
+          { value: 'RCP', label: 'RCP Count' },
+          { value: 'ATTACH', label: 'Attach Count' },
+          { value: 'GR', label: 'GR Count' },
+          { value: 'LEAD', label: 'Leads Count' },
+          { value: 'NOB', label: 'NOB Count' },
         ]}
         value={values.targetType}
         onChange={(e) => handleChange('targetType', e.target.value)}
         required
       />
       <Input
-        label="Target Value"
+        label={values.targetType === 'VALUE' ? 'Target Value (₹)' : 'Target Count'}
         type="number"
+        min="0"
+        step={values.targetType === 'VALUE' ? '0.01' : '1'}
         required
         value={values.targetValue}
         onChange={(e) => handleChange('targetValue', e.target.value)}
@@ -87,7 +93,6 @@ export const TargetForm: React.FC<TargetFormProps> = ({ target, staffList, onSub
           label="Effective To"
           value={values.effectiveTo}
           onChange={(val) => handleChange('effectiveTo', val)}
-          required
         />
       </div>
       <div className="flex justify-end space-x-2 pt-4 border-t border-gray-100">

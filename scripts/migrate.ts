@@ -12,17 +12,34 @@ async function migrate() {
 
     const db = createClient({ url: databaseUrl, authToken });
     console.log('Running migrations...');
-    const schemaPath = path.join(process.cwd(), 'migrations', '001_initial_schema.sql');
-    const schema = await fs.readFile(schemaPath, 'utf-8');
-    
-    const statements = schema.split(';').filter(stmt => stmt.trim() !== '');
-    
-    for (const statement of statements) {
-      if (statement.trim()) {
+
+    await db.execute(`CREATE TABLE IF NOT EXISTS schema_migrations (
+      version TEXT PRIMARY KEY,
+      applied_at TEXT NOT NULL
+    )`);
+
+    for (const version of ['001_initial_schema.sql', '002_store_clusters.sql']) {
+      const applied = await db.execute({
+        sql: 'SELECT version FROM schema_migrations WHERE version = ?',
+        args: [version],
+      });
+      if (applied.rows.length > 0) continue;
+
+      const schemaPath = path.join(process.cwd(), 'migrations', version);
+      const schema = await fs.readFile(schemaPath, 'utf-8');
+      const statements = schema.split(';').filter((statement) => statement.trim());
+
+      for (const statement of statements) {
         await db.execute(statement);
       }
+
+      await db.execute({
+        sql: 'INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)',
+        args: [version, new Date().toISOString()],
+      });
+      console.log(`Applied ${version}`);
     }
-    
+
     console.log('Migrations completed successfully.');
   } catch (error) {
     console.error('Migration failed:', error);

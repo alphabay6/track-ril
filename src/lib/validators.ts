@@ -37,7 +37,7 @@ export const createSaleSchema = z.object({
   rcpTenure: z.string().nullable().optional(),
 
   totalAmount: z.number().nonnegative().default(0),
-  grValue: z.number().nonnegative().default(0),
+  grValue: z.number().int().nonnegative().default(0),
   leadsCount: z.number().int().nonnegative().default(0),
   notes: z.string().nullable().optional(),
 }).superRefine((data, context) => {
@@ -54,11 +54,8 @@ export const createSaleSchema = z.object({
   if (data.hasAttach && !data.attachType) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'Attach type is required for accessory sales', path: ['attachType'] });
   }
-  if (data.hasRcp && !data.rcpPlan) {
-    context.addIssue({ code: z.ZodIssueCode.custom, message: 'RCP plan is required', path: ['rcpPlan'] });
-  }
-  if (data.hasRcp && !data.rcpTenure) {
-    context.addIssue({ code: z.ZodIssueCode.custom, message: 'RCP tenure is required', path: ['rcpTenure'] });
+  if (data.hasRcp && data.rcpAmount <= 0) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'RCP amount must be greater than zero', path: ['rcpAmount'] });
   }
 });
 

@@ -36,7 +36,7 @@ export async function generateSalesReport(params: {
     'Phone Target', 'Phone Achieved', 'Phone %',
     'RCP Target', 'RCP Achieved', 'RCP %',
     'Attach Target', 'Attach Achieved', 'Attach %',
-    'GR Target', 'GR Achieved', 'GR %',
+    'GR Count Target', 'GR Count Achieved', 'GR Count %',
     'Lead Target', 'Lead Achieved', 'Lead %',
     'NOB Target', 'NOB Achieved', 'NOB %'
   ];
@@ -101,8 +101,6 @@ export async function generateSalesReport(params: {
     // Formatting currency cells
     row.getCell(3).numFmt = '₹#,##0.00';
     row.getCell(4).numFmt = '₹#,##0.00';
-    row.getCell(15).numFmt = '₹#,##0.00';
-    row.getCell(16).numFmt = '₹#,##0.00';
 
     currentDate.setDate(currentDate.getDate() + 1);
   }
@@ -112,7 +110,7 @@ export async function generateSalesReport(params: {
   const movementHeaders = [
     'Transaction ID', 'Date', 'Day', 'Employee ID', 'Staff Name', 'Store',
     'Sale Type', 'Phone Brand', 'Phone Model', 'EAN', 'IMEI', 'Attach Type',
-    'RCP Plan', 'RCP Amount', 'POS No', 'Bill No', 'Total Amount', 'GR Value',
+    'RCP Plan', 'RCP Amount', 'POS No', 'Bill No', 'Total Amount', 'GR Count',
     'Leads Count', 'Status', 'Created At'
   ];
 
@@ -151,7 +149,6 @@ export async function generateSalesReport(params: {
     ]);
     
     row.getCell(17).numFmt = '₹#,##0.00'; // Total Amount
-    row.getCell(18).numFmt = '₹#,##0.00'; // GR Value
   });
 
   // Apply borders and auto-fit to all sheets

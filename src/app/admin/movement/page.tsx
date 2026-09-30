@@ -7,6 +7,7 @@ import { DeleteModal } from '@/components/admin/DeleteModal';
 import { Spinner } from '@/components/ui/Spinner';
 import { Pagination } from '@/components/ui/Pagination';
 import { useToast } from '@/hooks/useToast';
+import { useAdminFilterOptions } from '@/hooks/useAdminFilterOptions';
 
 export default function MovementRegisterPage() {
   const [sales, setSales] = useState<any[]>([]);
@@ -20,14 +21,16 @@ export default function MovementRegisterPage() {
   const [actionLoading, setActionLoading] = useState(false);
   
   const { showToast } = useToast();
+  const { staffList, stores } = useAdminFilterOptions();
 
   const fetchMovements = async () => {
     setLoading(true);
     try {
-      const queryParams = new URLSearchParams({
-        ...filters,
-        page: page.toString(),
-      }).toString();
+      const queryValues: Record<string, string> = { page: page.toString() };
+      for (const [key, value] of Object.entries(filters)) {
+        if (value) queryValues[key === 'staffId' ? 'userId' : key] = String(value);
+      }
+      const queryParams = new URLSearchParams(queryValues).toString();
       
       const res = await fetch(`/api/admin/movement?${queryParams}`);
       const data = await res.json();
@@ -100,8 +103,8 @@ export default function MovementRegisterPage() {
       <ReportFilters 
         filters={filters}
         onChange={handleFilterChange} 
-        staffList={[]}
-        stores={[]}
+        staffList={staffList}
+        stores={stores}
       />
 
       <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 overflow-x-auto">

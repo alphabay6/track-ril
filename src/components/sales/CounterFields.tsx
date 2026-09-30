@@ -13,12 +13,14 @@ export const CounterFields: React.FC<CounterFieldsProps> = ({ values, onChange, 
   return (
     <div className="space-y-4">
       <Input
-        label="GR Value (₹)"
+        label="GR Count"
         type="number"
+        min="0"
+        step="1"
         value={values.grValue || ''}
-        onChange={(e) => onChange('grValue', parseFloat(e.target.value))}
+        onChange={(e) => onChange('grValue', parseInt(e.target.value, 10))}
         error={errors.grValue}
-        placeholder="0.00"
+        placeholder="0"
       />
       <Input
         label="Leads Count"

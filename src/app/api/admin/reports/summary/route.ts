@@ -6,60 +6,57 @@ export async function GET(req: NextRequest) {
   try {
     await requireAdmin(req);
     const { searchParams } = new URL(req.url);
-    const month = searchParams.get('month') || new Date().toISOString().substring(0, 7); // YYYY-MM
-    const startDate = `${month}-01`;
-    const endDate = new Date(new Date(startDate).setMonth(new Date(startDate).getMonth() + 1)).toISOString().split('T')[0];
+    const today = new Date().toISOString().slice(0, 10);
+    const dateFrom = searchParams.get('dateFrom') || `${today.slice(0, 7)}-01`;
+    const dateTo = searchParams.get('dateTo') || today;
+    const storeId = searchParams.get('storeId');
+    const staffId = searchParams.get('staffId');
+    const search = searchParams.get('search')?.trim();
 
-    const staffSql = `SELECT id, name, employee_id FROM users WHERE role = 'STAFF' AND status = 'ACTIVE'`;
-    const staffResult = await db.execute(staffSql);
-
-    const salesSql = `
-      SELECT user_id, 
-        SUM(has_phone) as boxes, 
-        SUM(total_amount) as revenue, 
-        SUM(has_attach) as attach, 
-        SUM(has_rcp) as rcp
-      FROM sales_entries 
-      WHERE sale_date >= ? AND sale_date < ? AND status = 'ACTIVE'
-      GROUP BY user_id
-    `;
-    const salesResult = await db.execute({ sql: salesSql, args: [startDate, endDate] });
-    const salesMap = new Map(salesResult.rows.map(r => [r.user_id, r]));
-
-    const targetsSql = `
-      SELECT user_id, target_type, target_value FROM targets 
-      WHERE period_type = 'MONTHLY' 
-      AND effective_from <= ? AND (effective_to IS NULL OR effective_to >= ?)
-    `;
-    const targetsResult = await db.execute({ sql: targetsSql, args: [endDate, startDate] });
-    const targetsMap = new Map();
-    for (const row of targetsResult.rows) {
-      if (!targetsMap.has(row.user_id)) targetsMap.set(row.user_id, { boxes: 0, attach: 0, revenue: 0, rcp: 0 });
-      const t = targetsMap.get(row.user_id);
-      if (row.target_type === 'BOX') t.boxes = row.target_value;
-      if (row.target_type === 'ATTACH') t.attach = row.target_value;
-      if (row.target_type === 'REVENUE') t.revenue = row.target_value;
-      if (row.target_type === 'RCP') t.rcp = row.target_value;
+    let staffFilter = "WHERE u.role = 'STAFF' AND u.status = 'ACTIVE'";
+    const staffArgs: string[] = [];
+    if (storeId) { staffFilter += ' AND u.store_id = ?'; staffArgs.push(storeId); }
+    if (staffId) { staffFilter += ' AND u.id = ?'; staffArgs.push(staffId); }
+    if (search) {
+      staffFilter += ' AND (u.employee_id LIKE ? OR u.name LIKE ?)';
+      staffArgs.push(`%${search}%`, `%${search}%`);
     }
 
-    const report = staffResult.rows.map(staff => {
-      const sales = salesMap.get(staff.id) || { boxes: 0, attach: 0, revenue: 0, rcp: 0 };
-      const targets = targetsMap.get(staff.id) || { boxes: 0, attach: 0, revenue: 0, rcp: 0 };
-      return {
-        id: staff.id,
-        name: staff.name,
-        employee_id: staff.employee_id,
-        metrics: {
-          boxes: sales.boxes || 0,
-          revenue: sales.revenue || 0,
-          attach: sales.attach || 0,
-          rcp: sales.rcp || 0
-        },
-        targets
-      };
-    });
+    let salesFilter = "se.status = 'ACTIVE' AND se.sale_date >= ? AND se.sale_date <= ?";
+    const salesArgs: string[] = [dateFrom, dateTo];
+    if (storeId) { salesFilter += ' AND se.store_id = ?'; salesArgs.push(storeId); }
 
-    return NextResponse.json(report, { status: 200 });
+    const result = await db.execute({
+      sql: `
+        SELECT u.id, u.name, u.employee_id AS employeeId, s.name AS storeName,
+          COALESCE(SUM(se.has_phone), 0) AS phones,
+          COALESCE(SUM(se.total_amount), 0) AS revenue,
+          COALESCE(SUM(se.has_attach), 0) AS attach,
+          COALESCE(SUM(se.has_rcp), 0) AS rcp,
+          COALESCE(SUM(se.gr_value), 0) AS grCount,
+          COALESCE(SUM(se.leads_count), 0) AS leads,
+          COUNT(DISTINCT CASE WHEN se.id IS NOT NULL THEN se.pos_no || '-' || se.bill_no END) AS nob
+        FROM users u
+        LEFT JOIN stores s ON u.store_id = s.id
+        LEFT JOIN sales_entries se ON se.user_id = u.id AND ${salesFilter}
+        ${staffFilter}
+        GROUP BY u.id
+        ORDER BY revenue DESC, u.name ASC
+      `,
+      args: [...salesArgs, ...staffArgs],
+    });
+    const entries = result.rows;
+    const summary = entries.reduce((totals, row) => ({
+      phones: totals.phones + Number(row.phones || 0),
+      revenue: totals.revenue + Number(row.revenue || 0),
+      attach: totals.attach + Number(row.attach || 0),
+      rcp: totals.rcp + Number(row.rcp || 0),
+      grCount: totals.grCount + Number(row.grCount || 0),
+      leads: totals.leads + Number(row.leads || 0),
+      nob: totals.nob + Number(row.nob || 0),
+    }), { phones: 0, revenue: 0, attach: 0, rcp: 0, grCount: 0, leads: 0, nob: 0 });
+
+    return NextResponse.json({ entries, summary, dateFrom, dateTo }, { status: 200 });
   } catch (error) {
     return NextResponse.json({ error: 'Internal server error.' }, { status: 500 });
   }
