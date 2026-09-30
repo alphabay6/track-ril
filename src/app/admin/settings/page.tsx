@@ -29,6 +29,7 @@ function StoreSettings() {
   const [isOpen, setIsOpen] = useState(false);
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
+  const [saving, setSaving] = useState(false);
   const { showToast } = useToast();
 
   const fetchStores = async () => {
@@ -42,21 +43,33 @@ function StoreSettings() {
   useEffect(() => { fetchStores(); }, []);
 
   const handleSave = async () => {
+    if (!code.trim() || !name.trim()) {
+      showToast('Store code and name are required', 'error');
+      return;
+    }
+
+    setSaving(true);
     try {
       const res = await fetch('/api/admin/settings/stores', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, name })
+        body: JSON.stringify({ code: code.trim(), name: name.trim() })
       });
       if(res.ok) {
         showToast('Store added', 'success');
+        setCode('');
+        setName('');
         setIsOpen(false);
         fetchStores();
       } else {
         const data = await res.json();
         showToast(data.error || 'Error adding store', 'error');
       }
-    } catch(e) {}
+    } catch(e) {
+      showToast('Failed to add store', 'error');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const columns = [
@@ -76,7 +89,7 @@ function StoreSettings() {
         <div className="space-y-4 mt-4">
           <Input label="Store Code" value={code} onChange={e => setCode(e.target.value)} />
           <Input label="Store Name" value={name} onChange={e => setName(e.target.value)} />
-          <Button onClick={handleSave}>Save</Button>
+          <Button onClick={handleSave} loading={saving} disabled={saving}>Save</Button>
         </div>
       </Modal>
     </Card>

@@ -36,6 +36,7 @@ export async function GET(req: NextRequest) {
       pageSize,
     }, { status: 200 });
   } catch (error) {
+    console.error('Failed to fetch staff accounts:', error);
     return NextResponse.json({ error: 'Internal server error.' }, { status: 500 });
   }
 }
@@ -74,6 +75,11 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, id: result.lastInsertRowid }, { status: 201 });
   } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes('UNIQUE constraint failed: users.employee_id')) {
+      return NextResponse.json({ error: 'A staff account with this employee ID already exists.' }, { status: 409 });
+    }
+    console.error('Failed to create staff account:', error);
     return NextResponse.json({ error: 'Internal server error.' }, { status: 500 });
   }
 }

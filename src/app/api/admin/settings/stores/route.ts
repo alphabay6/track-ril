@@ -10,6 +10,7 @@ export async function GET(request: Request) {
     const result = await db.execute('SELECT * FROM stores ORDER BY code ASC');
     return NextResponse.json({ stores: result.rows });
   } catch (error) {
+    console.error('Failed to fetch stores:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
@@ -29,6 +30,11 @@ export async function POST(request: Request) {
     
     return NextResponse.json({ success: true });
   } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes('UNIQUE constraint failed: stores.code')) {
+      return NextResponse.json({ error: 'A store with this code already exists.' }, { status: 409 });
+    }
+    console.error('Failed to create store:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

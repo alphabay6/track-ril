@@ -8,7 +8,7 @@ import { Button } from '../ui/Button';
 type StaffFormProps = {
   staff?: any;
   stores: { label: string; value: string }[];
-  onSubmit: (data: any) => void;
+  onSubmit: (data: any) => Promise<void>;
   onCancel: () => void;
 };
 
@@ -21,14 +21,20 @@ export const StaffForm: React.FC<StaffFormProps> = ({ staff, stores, onSubmit, o
     storeId: staff?.storeId || '',
     isActive: staff ? staff.isActive : true,
   });
+  const [saving, setSaving] = useState(false);
 
   const handleChange = (field: string, val: any) => {
     setValues((prev) => ({ ...prev, [field]: val }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(values);
+    setSaving(true);
+    try {
+      await onSubmit(values);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -82,7 +88,7 @@ export const StaffForm: React.FC<StaffFormProps> = ({ staff, stores, onSubmit, o
       </div>
       <div className="flex justify-end space-x-2 pt-4 border-t border-gray-100">
         <Button variant="secondary" onClick={onCancel} type="button">Cancel</Button>
-        <Button variant="primary" type="submit">Save</Button>
+        <Button variant="primary" type="submit" loading={saving} disabled={saving}>Save</Button>
       </div>
     </form>
   );
