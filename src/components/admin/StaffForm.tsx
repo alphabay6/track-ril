@@ -75,6 +75,8 @@ export const StaffForm: React.FC<StaffFormProps> = ({ staff, stores, onSubmit, o
         options={stores}
         value={values.storeId}
         onChange={(e) => handleChange('storeId', e.target.value)}
+        placeholder="Select a store..."
+        required={values.role === 'STAFF'}
       />
       <div className="flex items-center space-x-2 mt-4">
         <input

@@ -29,7 +29,7 @@ export const Header: React.FC<HeaderProps> = ({ user, onLogout, onMenuClick }) =
               </svg>
             </button>
           )}
-          <h1 className="text-xl font-bold text-blue-600">Reliance Digital Tracker</h1>
+          <h1 className="text-base sm:text-lg font-bold text-blue-700">Reliance Digital Tracker</h1>
         </div>
         <div className="flex items-center space-x-4">
           <div className="hidden sm:flex flex-col items-end">

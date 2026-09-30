@@ -39,15 +39,19 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     const afterJson = afterResult.rows[0];
     const ipAddress = req.headers.get('x-forwarded-for') || req.ip || '127.0.0.1';
 
-    await createAuditLog({
-      actorId: session.userId,
-      action: 'UPDATE',
-      entityType: 'TARGET',
-      entityId: id,
-      beforeJson,
-      afterJson,
-      ipAddress
-    });
+    try {
+      await createAuditLog({
+        actorId: session.userId,
+        action: 'UPDATE',
+        entityType: 'TARGET',
+        entityId: id,
+        beforeJson,
+        afterJson,
+        ipAddress
+      });
+    } catch (error) {
+      console.error('Target updated, but audit logging failed:', error);
+    }
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {

@@ -79,7 +79,7 @@ export default function TargetsPage() {
     { key: 'targetValue', label: 'Target' },
     { key: 'effectiveFrom', label: 'Effective From', render: (row: any) => row.effectiveFrom ? format(new Date(row.effectiveFrom), 'dd-MMM-yyyy') : '-' },
     { key: 'actions', label: 'Actions', render: (row: any) => (
-      <Button variant="secondary" size="sm" onClick={() => handleEdit(row)}>Edit</Button>
+      <Button variant="secondary" size="sm" onClick={() => handleEdit(row)}>Edit target</Button>
     )}
   ];
 

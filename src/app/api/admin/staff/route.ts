@@ -61,6 +61,19 @@ export async function POST(req: NextRequest) {
     if (!employeeId || !name || !role || !password) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
+    const normalizedStoreId = storeId ? String(storeId).trim() : null;
+    if (role === 'STAFF' && !normalizedStoreId) {
+      return NextResponse.json({ error: 'Select a store for this staff account.' }, { status: 400 });
+    }
+    if (normalizedStoreId) {
+      const storeResult = await db.execute({
+        sql: "SELECT id FROM stores WHERE id = ? AND status = 'ACTIVE'",
+        args: [normalizedStoreId],
+      });
+      if (storeResult.rows.length === 0) {
+        return NextResponse.json({ error: 'The selected store is unavailable. Refresh the store list and try again.' }, { status: 400 });
+      }
+    }
 
     const passwordHash = await hashPassword(password);
     const timestamp = new Date().toISOString();
@@ -71,18 +84,22 @@ export async function POST(req: NextRequest) {
     `;
     const result = await db.execute({
       sql,
-      args: [employeeId, name, passwordHash, role, storeId || null, timestamp, timestamp]
+      args: [employeeId.trim(), name.trim(), passwordHash, role, normalizedStoreId, timestamp, timestamp]
     });
 
     const ipAddress = req.headers.get('x-forwarded-for') || req.ip || '127.0.0.1';
-    await createAuditLog({
-      actorId: session.userId,
-      action: 'CREATE',
-      entityType: 'USER',
-      entityId: result.lastInsertRowid!.toString(),
-      afterJson: { employeeId, name, role, storeId },
-      ipAddress
-    });
+    try {
+      await createAuditLog({
+        actorId: session.userId,
+        action: 'CREATE',
+        entityType: 'USER',
+        entityId: result.lastInsertRowid!.toString(),
+        afterJson: { employeeId, name, role, storeId: normalizedStoreId },
+        ipAddress
+      });
+    } catch (error) {
+      console.error('Staff account created, but audit logging failed:', error);
+    }
 
     return NextResponse.json({ success: true, id: result.lastInsertRowid }, { status: 201 });
   } catch (error) {

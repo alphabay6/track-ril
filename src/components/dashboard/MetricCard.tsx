@@ -26,8 +26,15 @@ export const MetricCard: React.FC<MetricCardProps> = ({
     else color = 'red';
   }
 
+  const accentClass = {
+    blue: 'border-t-blue-500',
+    green: 'border-t-emerald-500',
+    amber: 'border-t-amber-500',
+    red: 'border-t-rose-500',
+  }[color];
+
   return (
-    <Card className="flex flex-col">
+    <Card className={`flex flex-col border-t-4 ${accentClass}`}>
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-sm font-medium text-gray-500">{title}</h3>
         {icon && <span className="text-gray-400">{icon}</span>}
@@ -41,6 +48,9 @@ export const MetricCard: React.FC<MetricCardProps> = ({
           </div>
         </div>
       </div>
+      <p className={`mb-3 text-sm font-semibold ${percentage !== null && percentage >= 100 ? 'text-green-700' : 'text-amber-700'}`}>
+        Pending: {Math.max(target - achieved, 0)}
+      </p>
       <ProgressBar value={percentage} color={color} size="md" />
     </Card>
   );
