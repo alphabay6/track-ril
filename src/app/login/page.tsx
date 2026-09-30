@@ -12,7 +12,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const { addToast } = useToast();
+  const { showToast } = useToast();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,7 +39,7 @@ export default function LoginPage() {
         router.push(data.user.role === 'ADMIN' ? '/admin/dashboard' : '/staff/dashboard');
       }
     } catch (err: any) {
-      addToast('error', err.message);
+      showToast(err.message, 'error');
     } finally {
       setLoading(false);
     }

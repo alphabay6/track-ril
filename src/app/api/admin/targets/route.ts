@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
       action: 'CREATE',
       entityType: 'TARGET',
       entityId: result.lastInsertRowid!.toString(),
-      afterJson: JSON.stringify(body),
+      afterJson: body,
       ipAddress
     });
 

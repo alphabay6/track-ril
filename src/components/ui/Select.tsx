@@ -6,6 +6,7 @@ type SelectProps = React.SelectHTMLAttributes<HTMLSelectElement> & {
   label?: string;
   options: { value: string | number; label: string }[];
   error?: string;
+  placeholder?: string;
 };
 
 export const Select: React.FC<SelectProps> = ({

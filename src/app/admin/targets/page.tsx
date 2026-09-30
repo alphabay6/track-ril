@@ -10,7 +10,7 @@ import { useToast } from '@/hooks/useToast';
 import { format } from 'date-fns';
 
 export default function TargetsPage() {
-  const [targets, setTargets] = useState([]);
+  const [targets, setTargets] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTarget, setSelectedTarget] = useState<any>(null);
@@ -75,9 +75,9 @@ export default function TargetsPage() {
     { key: 'targetPhones', label: 'Phones' },
     { key: 'targetAttach', label: 'Attach' },
     { key: 'targetRcp', label: 'RCP' },
-    { key: 'effectiveFrom', label: 'Effective From', render: (val: string) => val ? format(new Date(val), 'dd-MMM-yyyy') : '-' },
-    { key: 'actions', label: 'Actions', render: (_: any, row: any) => (
-      <Button variant="outline" size="sm" onClick={() => handleEdit(row)}>Edit</Button>
+    { key: 'effectiveFrom', label: 'Effective From', render: (row: any) => row.effectiveFrom ? format(new Date(row.effectiveFrom), 'dd-MMM-yyyy') : '-' },
+    { key: 'actions', label: 'Actions', render: (row: any) => (
+      <Button variant="secondary" size="sm" onClick={() => handleEdit(row)}>Edit</Button>
     )}
   ];
 

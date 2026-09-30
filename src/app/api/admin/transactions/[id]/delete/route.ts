@@ -42,7 +42,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       transactionId,
       imei: (sale.imei as string) || undefined,
       reason: deleteReason,
-      beforeJson: JSON.stringify(sale),
+      beforeJson: sale,
       ipAddress
     });
 

@@ -2,12 +2,14 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 type AdminNavProps = {
-  activePath: string;
+  onClose?: () => void;
 };
 
-export const AdminNav: React.FC<AdminNavProps> = ({ activePath }) => {
+export const AdminNav: React.FC<AdminNavProps> = ({ onClose }) => {
+  const activePath = usePathname();
   const navItems = [
     { name: 'Dashboard', path: '/admin', icon: '📊' },
     { name: 'Staff', path: '/admin/staff', icon: '👥' },
@@ -26,6 +28,7 @@ export const AdminNav: React.FC<AdminNavProps> = ({ activePath }) => {
           <Link
             key={item.name}
             href={item.path}
+            onClick={onClose}
             className={`
               group flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
               ${isActive

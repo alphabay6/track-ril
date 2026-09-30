@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
       action: 'CREATE',
       entityType: 'USER',
       entityId: result.lastInsertRowid!.toString(),
-      afterJson: JSON.stringify({ employeeId, name, role, storeId }),
+      afterJson: { employeeId, name, role, storeId },
       ipAddress
     });
 

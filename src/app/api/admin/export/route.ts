@@ -44,10 +44,10 @@ export async function GET(req: NextRequest) {
       dateFrom,
       dateTo,
       salesEntries: salesResult.rows as any[],
-      targets: { boxes: 0, attach: 0, revenue: 0, rcp: 0 } // Defaults for admin aggregate
+      targets: []
     });
 
-    return new NextResponse(buffer, {
+    return new NextResponse(new Uint8Array(buffer), {
       status: 200,
       headers: {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

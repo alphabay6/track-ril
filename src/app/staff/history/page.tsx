@@ -10,7 +10,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { format } from 'date-fns';
 
 export default function HistoryPage() {
-  const [sales, setSales] = useState([]);
+  const [sales, setSales] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -40,14 +40,14 @@ export default function HistoryPage() {
 
   const columns = [
     { key: 'transactionId', label: 'Tx ID' },
-    { key: 'date', label: 'Date', render: (val: any) => format(new Date(val), 'dd-MMM-yyyy') },
+    { key: 'date', label: 'Date', render: (row: any) => format(new Date(row.date), 'dd-MMM-yyyy') },
     { key: 'saleType', label: 'Type' },
     { key: 'posNo', label: 'POS' },
     { key: 'billNo', label: 'Bill No' },
-    { key: 'details', label: 'Details', render: (_: any, row: any) => row.phoneModel || 'Accessory' },
-    { key: 'totalAmount', label: 'Amount', render: (val: any) => `₹${Number(val || 0).toFixed(2)}` },
-    { key: 'status', label: 'Status', render: (val: any) => (
-      <Badge variant={val === 'ACTIVE' ? 'success' : 'danger'}>{val}</Badge>
+    { key: 'details', label: 'Details', render: (row: any) => row.phoneModel || 'Accessory' },
+    { key: 'totalAmount', label: 'Amount', render: (row: any) => `₹${Number(row.totalAmount || 0).toFixed(2)}` },
+    { key: 'status', label: 'Status', render: (row: any) => (
+      <Badge variant={row.status === 'ACTIVE' ? 'success' : 'danger'}>{row.status}</Badge>
     ) },
   ];
 

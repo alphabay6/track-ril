@@ -5,12 +5,13 @@ import Link from 'next/link';
 
 type StaffNavProps = {
   activePath: string;
+  onClose?: () => void;
 };
 
-export const StaffNav: React.FC<StaffNavProps> = ({ activePath }) => {
+export const StaffNav: React.FC<StaffNavProps> = ({ activePath, onClose }) => {
   const navItems = [
-    { name: 'Dashboard', path: '/staff', icon: '🏠' },
-    { name: 'Add Sale', path: '/staff/sales/new', icon: '➕' },
+    { name: 'Dashboard', path: '/staff/dashboard', icon: '🏠' },
+    { name: 'Add Sale', path: '/staff/add-sale', icon: '➕' },
     { name: 'History', path: '/staff/history', icon: '⏱️' },
     { name: 'Export', path: '/staff/export', icon: '📥' },
   ];
@@ -23,6 +24,7 @@ export const StaffNav: React.FC<StaffNavProps> = ({ activePath }) => {
           <Link
             key={item.name}
             href={item.path}
+            onClick={onClose}
             className={`
               group flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
               ${isActive

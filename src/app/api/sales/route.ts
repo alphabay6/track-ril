@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
       entityId: transactionId,
       transactionId: transactionId,
       imei: data.imei || undefined,
-      afterJson: JSON.stringify({ ...data, transactionId, storeId }),
+      afterJson: { ...data, transactionId, storeId },
       ipAddress
     });
 

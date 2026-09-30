@@ -11,7 +11,7 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading } = useAuth();
+  const { user, loading, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   if (loading) {
@@ -28,6 +28,7 @@ export default function AdminLayout({
     <div className="min-h-screen bg-gray-100 flex flex-col">
       <Header 
         user={user} 
+        onLogout={logout}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)} 
       />
       

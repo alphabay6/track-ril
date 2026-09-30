@@ -36,6 +36,10 @@ export async function getSessionFromRequest(request: Request): Promise<SessionPa
   return verifySession(token);
 }
 
+export async function verifyAuth(request: Request): Promise<SessionPayload | null> {
+  return getSessionFromRequest(request);
+}
+
 export async function requireAuth(request: Request): Promise<SessionPayload> {
   const session = await getSessionFromRequest(request);
   if (!session) {

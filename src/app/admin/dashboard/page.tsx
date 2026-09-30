@@ -34,6 +34,7 @@ export default function AdminDashboard() {
   const tabs = [
     {
       id: 'daily',
+      key: 'daily',
       label: 'Daily',
       content: data?.daily ? (
         <PerformanceTable data={data.daily.staff} />
@@ -41,6 +42,7 @@ export default function AdminDashboard() {
     },
     {
       id: 'weekly',
+      key: 'weekly',
       label: 'Weekly',
       content: data?.weekly ? (
         <PerformanceTable data={data.weekly.staff} />
@@ -48,6 +50,7 @@ export default function AdminDashboard() {
     },
     {
       id: 'monthly',
+      key: 'monthly',
       label: 'Monthly',
       content: data?.monthly ? (
         <PerformanceTable data={data.monthly.staff} />

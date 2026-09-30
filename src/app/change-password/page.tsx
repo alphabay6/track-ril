@@ -16,7 +16,7 @@ export default function ChangePasswordPage() {
   
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
-  const { addToast } = useToast();
+  const { showToast } = useToast();
 
   const requirements = {
     length: newPassword.length >= 8,
@@ -31,11 +31,11 @@ export default function ChangePasswordPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!allRequirementsMet) {
-      addToast('error', 'Please meet all password requirements');
+      showToast('Please meet all password requirements', 'error');
       return;
     }
     if (newPassword !== confirmPassword) {
-      addToast('error', 'New passwords do not match');
+      showToast('New passwords do not match', 'error');
       return;
     }
 
@@ -50,7 +50,7 @@ export default function ChangePasswordPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to change password');
 
-      addToast('success', 'Password changed successfully');
+      showToast('Password changed successfully', 'success');
       
       // Update local storage
       if (user) {
@@ -59,7 +59,7 @@ export default function ChangePasswordPage() {
         router.push(updatedUser.role === 'ADMIN' ? '/admin/dashboard' : '/staff/dashboard');
       }
     } catch (err: any) {
-      addToast('error', err.message);
+      showToast(err.message, 'error');
     } finally {
       setLoading(false);
     }

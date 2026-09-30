@@ -22,7 +22,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       }
     ];
 
-    if (sale.imei && sale.has_phone && !sale.manual_imei) {
+    if (typeof sale.imei === 'string' && sale.imei && sale.has_phone && !sale.manual_imei) {
       const imeiResult = await db.execute({ sql: `SELECT status FROM imei_registry WHERE imei = ?`, args: [sale.imei] });
       if (imeiResult.rows.length > 0 && imeiResult.rows[0].status === 'SOLD') {
          // Should we error out? Wait, if we are restoring, it means it might have been deleted but imei was not released, 
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       transactionId,
       imei: (sale.imei as string) || undefined,
       reason: 'Transaction restored',
-      beforeJson: JSON.stringify(sale),
+      beforeJson: sale,
       ipAddress
     });
 

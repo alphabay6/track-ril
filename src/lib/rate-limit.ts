@@ -20,14 +20,14 @@ export function checkRateLimit(key: string): { allowed: boolean; retryAfter?: nu
 
   // Periodic cleanup
   if (Math.random() < 0.1) {
-    for (const [k, v] of store.entries()) {
-      const valid = v.filter((time) => time > windowStart);
+    store.forEach((attemptTimes, storeKey) => {
+      const valid = attemptTimes.filter((time) => time > windowStart);
       if (valid.length === 0) {
-        store.delete(k);
+        store.delete(storeKey);
       } else {
-        store.set(k, valid);
+        store.set(storeKey, valid);
       }
-    }
+    });
   }
 
   return { allowed: true };

@@ -80,7 +80,7 @@ export default function AddSalePage() {
     try {
       const hasPhone = saleType === 'PHONE';
       const hasAttach = attachSelection === 'ATTACH' || attachSelection === 'BOTH' || saleType === 'ATTACH';
-      const hasRcp = attachSelection === 'RCP' || attachSelection === 'BOTH' || (saleType === 'ATTACH' && attachSelection === 'RCP');
+      const hasRcp = attachSelection === 'RCP' || attachSelection === 'BOTH';
 
       const payload = {
         primaryType: saleType,
@@ -129,20 +129,22 @@ export default function AddSalePage() {
       <div className="max-w-2xl mx-auto py-8">
         <h1 className="text-2xl font-bold mb-6">Add New Sale</h1>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4">
-          <Card 
-            className="p-8 flex flex-col items-center justify-center cursor-pointer hover:border-blue-500 hover:shadow-lg transition-all"
+          <button
+            type="button"
+            className="card p-8 flex flex-col items-center justify-center cursor-pointer hover:border-blue-500 hover:shadow-lg transition-all"
             onClick={() => setSaleType('PHONE')}
           >
             <div className="text-4xl mb-4">📱</div>
             <h2 className="text-xl font-bold">Phone Sale</h2>
-          </Card>
-          <Card 
-            className="p-8 flex flex-col items-center justify-center cursor-pointer hover:border-blue-500 hover:shadow-lg transition-all"
+          </button>
+          <button
+            type="button"
+            className="card p-8 flex flex-col items-center justify-center cursor-pointer hover:border-blue-500 hover:shadow-lg transition-all"
             onClick={() => setSaleType('ATTACH')}
           >
             <div className="text-4xl mb-4">🎧</div>
             <h2 className="text-xl font-bold">Attach/Accessory Sale</h2>
-          </Card>
+          </button>
         </div>
       </div>
     );
@@ -186,10 +188,10 @@ export default function AddSalePage() {
         <div className="space-y-4">
           <p>Do you want to add Attach or RCP with this phone?</p>
           <div className="grid grid-cols-2 gap-4">
-            <Button variant={attachSelection === 'ATTACH' ? 'primary' : 'outline'} onClick={() => setAttachSelection('ATTACH')}>Attach Accessory</Button>
-            <Button variant={attachSelection === 'RCP' ? 'primary' : 'outline'} onClick={() => setAttachSelection('RCP')}>RCP</Button>
-            <Button variant={attachSelection === 'BOTH' ? 'primary' : 'outline'} onClick={() => setAttachSelection('BOTH')}>Both</Button>
-            <Button variant={attachSelection === 'NONE' ? 'primary' : 'outline'} onClick={() => setAttachSelection('NONE')}>Nothing</Button>
+            <Button variant={attachSelection === 'ATTACH' ? 'primary' : 'secondary'} onClick={() => setAttachSelection('ATTACH')}>Attach Accessory</Button>
+            <Button variant={attachSelection === 'RCP' ? 'primary' : 'secondary'} onClick={() => setAttachSelection('RCP')}>RCP</Button>
+            <Button variant={attachSelection === 'BOTH' ? 'primary' : 'secondary'} onClick={() => setAttachSelection('BOTH')}>Both</Button>
+            <Button variant={attachSelection === 'NONE' ? 'primary' : 'secondary'} onClick={() => setAttachSelection('NONE')}>Nothing</Button>
           </div>
           
           {['ATTACH', 'BOTH'].includes(attachSelection) && (
@@ -238,8 +240,8 @@ export default function AddSalePage() {
         <div className="space-y-4">
           <p>Add RCP with this accessory sale?</p>
           <div className="flex gap-4">
-            <Button variant={attachSelection === 'RCP' ? 'primary' : 'outline'} onClick={() => setAttachSelection('RCP')}>Yes</Button>
-            <Button variant={attachSelection === 'NONE' ? 'primary' : 'outline'} onClick={() => setAttachSelection('NONE')}>No</Button>
+            <Button variant={attachSelection === 'RCP' ? 'primary' : 'secondary'} onClick={() => setAttachSelection('RCP')}>Yes</Button>
+            <Button variant={attachSelection === 'NONE' ? 'primary' : 'secondary'} onClick={() => setAttachSelection('NONE')}>No</Button>
           </div>
           {attachSelection === 'RCP' && (
             <div className="mt-4 p-4 border rounded">
@@ -260,7 +262,7 @@ export default function AddSalePage() {
     <div className="max-w-2xl mx-auto py-8">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold">Add New Sale</h1>
-        <Button variant="outline" onClick={resetForm}>Cancel</Button>
+        <Button variant="secondary" onClick={resetForm}>Cancel</Button>
       </div>
       <SaleWizard 
         steps={saleType === 'PHONE' ? phoneSteps : attachSteps}

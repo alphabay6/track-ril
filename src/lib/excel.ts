@@ -158,7 +158,7 @@ export async function generateSalesReport(params: {
   workbook.eachSheet((sheet) => {
     sheet.columns.forEach((column) => {
       let maxLength = 0;
-      column.eachCell({ includeEmpty: true }, (cell) => {
+      column.eachCell?.({ includeEmpty: true }, (cell) => {
         const columnLength = cell.value ? cell.value.toString().length : 10;
         if (columnLength > maxLength) maxLength = columnLength;
         
@@ -175,5 +175,5 @@ export async function generateSalesReport(params: {
   });
 
   const buffer = await workbook.xlsx.writeBuffer();
-  return buffer as Buffer;
+  return Buffer.from(buffer);
 }

@@ -20,11 +20,25 @@ type StaffPerformance = {
   };
 };
 
-type PerformanceTableProps = {
-  data: StaffPerformance[];
+type SummaryData = {
+  metrics: {
+    value: MetricData;
+    phone: MetricData;
+    rcp: MetricData;
+    attach: MetricData;
+    gr: MetricData;
+    lead: MetricData;
+    nob: MetricData;
+  };
 };
 
-export const PerformanceTable: React.FC<PerformanceTableProps> = ({ data }) => {
+type PerformanceTableProps = {
+  data: StaffPerformance[];
+  showSummary?: boolean;
+  summaryData?: SummaryData;
+};
+
+export const PerformanceTable: React.FC<PerformanceTableProps> = ({ data, showSummary, summaryData }) => {
   const renderCell = (metric: MetricData) => {
     let colorClass = 'text-gray-500';
     if (metric.percentage !== null) {
@@ -77,6 +91,20 @@ export const PerformanceTable: React.FC<PerformanceTableProps> = ({ data }) => {
               <td className="px-4 py-4 whitespace-nowrap border-l">{renderCell(row.metrics.nob)}</td>
             </tr>
           ))}
+          {showSummary && summaryData && (
+            <tr className="bg-blue-50 font-semibold">
+              <td className="px-4 py-4 whitespace-nowrap">
+                <div className="text-sm font-bold text-gray-900">Summary / Total</div>
+              </td>
+              <td className="px-4 py-4 whitespace-nowrap border-l">{renderCell(summaryData.metrics.value)}</td>
+              <td className="px-4 py-4 whitespace-nowrap border-l">{renderCell(summaryData.metrics.phone)}</td>
+              <td className="px-4 py-4 whitespace-nowrap border-l">{renderCell(summaryData.metrics.rcp)}</td>
+              <td className="px-4 py-4 whitespace-nowrap border-l">{renderCell(summaryData.metrics.attach)}</td>
+              <td className="px-4 py-4 whitespace-nowrap border-l">{renderCell(summaryData.metrics.gr)}</td>
+              <td className="px-4 py-4 whitespace-nowrap border-l">{renderCell(summaryData.metrics.lead)}</td>
+              <td className="px-4 py-4 whitespace-nowrap border-l">{renderCell(summaryData.metrics.nob)}</td>
+            </tr>
+          )}
           {data.length === 0 && (
             <tr>
               <td colSpan={8} className="px-4 py-8 text-center text-gray-500">

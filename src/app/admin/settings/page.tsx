@@ -29,7 +29,7 @@ function StoreSettings() {
   const [isOpen, setIsOpen] = useState(false);
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
-  const { addToast } = useToast();
+  const { showToast } = useToast();
 
   const fetchStores = async () => {
     try {
@@ -49,12 +49,12 @@ function StoreSettings() {
         body: JSON.stringify({ code, name })
       });
       if(res.ok) {
-        addToast('success', 'Store added');
+        showToast('Store added', 'success');
         setIsOpen(false);
         fetchStores();
       } else {
         const data = await res.json();
-        addToast('error', data.error || 'Error adding store');
+        showToast(data.error || 'Error adding store', 'error');
       }
     } catch(e) {}
   };
@@ -62,7 +62,7 @@ function StoreSettings() {
   const columns = [
     { key: 'code', label: 'Code' },
     { key: 'name', label: 'Name' },
-    { key: 'status', label: 'Status', render: (v: string) => <Badge variant={v === 'ACTIVE' ? 'success' : 'danger'}>{v}</Badge> }
+    { key: 'status', label: 'Status', render: (row: any) => <Badge variant={row.status === 'ACTIVE' ? 'success' : 'danger'}>{row.status}</Badge> }
   ];
 
   return (
@@ -72,7 +72,7 @@ function StoreSettings() {
         <Button onClick={() => setIsOpen(true)}>Add Store</Button>
       </div>
       <Table columns={columns} data={stores} />
-      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Add Store">
+      <Modal open={isOpen} onClose={() => setIsOpen(false)} title="Add Store">
         <div className="space-y-4 mt-4">
           <Input label="Store Code" value={code} onChange={e => setCode(e.target.value)} />
           <Input label="Store Name" value={name} onChange={e => setName(e.target.value)} />
@@ -88,7 +88,7 @@ function PhoneModelSettings() {
   const [isOpen, setIsOpen] = useState(false);
   const [brand, setBrand] = useState('');
   const [name, setName] = useState('');
-  const { addToast } = useToast();
+  const { showToast } = useToast();
 
   const fetchModels = async () => {
     try {
@@ -108,12 +108,12 @@ function PhoneModelSettings() {
         body: JSON.stringify({ brand, name })
       });
       if(res.ok) {
-        addToast('success', 'Model added');
+        showToast('Model added', 'success');
         setIsOpen(false);
         fetchModels();
       } else {
         const data = await res.json();
-        addToast('error', data.error || 'Error adding model');
+        showToast(data.error || 'Error adding model', 'error');
       }
     } catch(e) {}
   };
@@ -121,7 +121,7 @@ function PhoneModelSettings() {
   const columns = [
     { key: 'brand', label: 'Brand' },
     { key: 'name', label: 'Model Name' },
-    { key: 'status', label: 'Status', render: (v: string) => <Badge variant={v === 'ACTIVE' ? 'success' : 'danger'}>{v}</Badge> }
+    { key: 'status', label: 'Status', render: (row: any) => <Badge variant={row.status === 'ACTIVE' ? 'success' : 'danger'}>{row.status}</Badge> }
   ];
 
   return (
@@ -131,7 +131,7 @@ function PhoneModelSettings() {
         <Button onClick={() => setIsOpen(true)}>Add Model</Button>
       </div>
       <Table columns={columns} data={models} />
-      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Add Phone Model">
+      <Modal open={isOpen} onClose={() => setIsOpen(false)} title="Add Phone Model">
         <div className="space-y-4 mt-4">
           <Input label="Brand" value={brand} onChange={e => setBrand(e.target.value)} />
           <Input label="Model Name" value={name} onChange={e => setName(e.target.value)} />
@@ -148,7 +148,7 @@ function RcpPlanSettings() {
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [tenure, setTenure] = useState('');
-  const { addToast } = useToast();
+  const { showToast } = useToast();
 
   const fetchPlans = async () => {
     try {
@@ -168,21 +168,21 @@ function RcpPlanSettings() {
         body: JSON.stringify({ name, amount: Number(amount), tenureMonths: Number(tenure) })
       });
       if(res.ok) {
-        addToast('success', 'Plan added');
+        showToast('Plan added', 'success');
         setIsOpen(false);
         fetchPlans();
       } else {
         const data = await res.json();
-        addToast('error', data.error || 'Error adding plan');
+        showToast(data.error || 'Error adding plan', 'error');
       }
     } catch(e) {}
   };
 
   const columns = [
     { key: 'name', label: 'Plan Name' },
-    { key: 'amount', label: 'Amount (₹)', render: (v: number) => v.toFixed(2) },
+    { key: 'amount', label: 'Amount (₹)', render: (row: any) => Number(row.amount || 0).toFixed(2) },
     { key: 'tenureMonths', label: 'Tenure (Months)' },
-    { key: 'status', label: 'Status', render: (v: string) => <Badge variant={v === 'ACTIVE' ? 'success' : 'danger'}>{v}</Badge> }
+    { key: 'status', label: 'Status', render: (row: any) => <Badge variant={row.status === 'ACTIVE' ? 'success' : 'danger'}>{row.status}</Badge> }
   ];
 
   return (
@@ -192,7 +192,7 @@ function RcpPlanSettings() {
         <Button onClick={() => setIsOpen(true)}>Add Plan</Button>
       </div>
       <Table columns={columns} data={plans} />
-      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Add RCP Plan">
+      <Modal open={isOpen} onClose={() => setIsOpen(false)} title="Add RCP Plan">
         <div className="space-y-4 mt-4">
           <Input label="Plan Name" value={name} onChange={e => setName(e.target.value)} />
           <Input label="Amount" type="number" value={amount} onChange={e => setAmount(e.target.value)} />
@@ -213,7 +213,7 @@ function AuditLogSettings() {
   }, []);
 
   const columns = [
-    { key: 'timestamp', label: 'Time', render: (v: string) => v ? format(new Date(v), 'dd-MMM-yyyy HH:mm') : '-' },
+    { key: 'timestamp', label: 'Time', render: (row: any) => row.timestamp ? format(new Date(row.timestamp), 'dd-MMM-yyyy HH:mm') : '-' },
     { key: 'userId', label: 'User ID' },
     { key: 'action', label: 'Action' },
     { key: 'details', label: 'Details' }

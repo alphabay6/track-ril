@@ -15,7 +15,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     if (beforeResult.rows.length === 0) {
       return NextResponse.json({ error: 'Target not found' }, { status: 404 });
     }
-    const beforeJson = JSON.stringify(beforeResult.rows[0]);
+    const beforeJson = beforeResult.rows[0];
 
     let sql = `UPDATE targets SET updated_at = ?`;
     const args: any[] = [timestamp];
@@ -29,7 +29,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     await db.execute({ sql, args });
 
     const afterResult = await db.execute({ sql: `SELECT * FROM targets WHERE id = ?`, args: [id] });
-    const afterJson = JSON.stringify(afterResult.rows[0]);
+    const afterJson = afterResult.rows[0];
     const ipAddress = req.headers.get('x-forwarded-for') || req.ip || '127.0.0.1';
 
     await createAuditLog({

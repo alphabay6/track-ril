@@ -5,14 +5,16 @@ import { Header } from '@/components/layout/Header';
 import { StaffNav } from '@/components/layout/StaffNav';
 import { Spinner } from '@/components/ui/Spinner';
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 export default function StaffLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading } = useAuth();
+  const { user, loading, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const pathname = usePathname();
 
   if (loading) {
     return (
@@ -28,6 +30,7 @@ export default function StaffLayout({
     <div className="min-h-screen bg-gray-100 flex flex-col">
       <Header 
         user={user} 
+        onLogout={logout}
         onMenuClick={() => setSidebarOpen(!sidebarOpen)} 
       />
       
@@ -45,7 +48,7 @@ export default function StaffLayout({
           fixed inset-y-0 left-0 z-30 w-64 bg-white border-r transform transition-transform duration-300 ease-in-out md:relative md:translate-x-0
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
         `}>
-          <StaffNav onClose={() => setSidebarOpen(false)} />
+          <StaffNav activePath={pathname} onClose={() => setSidebarOpen(false)} />
         </div>
         
         {/* Main Content */}

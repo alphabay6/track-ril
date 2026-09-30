@@ -49,7 +49,7 @@ export default function StaffDashboard() {
 
   const tabs = [
     {
-      id: 'today',
+      key: 'today',
       label: 'Today',
       content: data?.today ? (
         <div className="mt-4">
@@ -58,7 +58,7 @@ export default function StaffDashboard() {
       ) : <p className="p-4 text-gray-500">No data available for today.</p>
     },
     {
-      id: 'thisWeek',
+      key: 'thisWeek',
       label: 'This Week',
       content: data?.thisWeek ? (
         <div className="mt-4">
@@ -67,7 +67,7 @@ export default function StaffDashboard() {
       ) : <p className="p-4 text-gray-500">No data available for this week.</p>
     },
     {
-      id: 'thisMonth',
+      key: 'thisMonth',
       label: 'This Month',
       content: data?.thisMonth ? (
         <div className="mt-4">
@@ -90,7 +90,7 @@ export default function StaffDashboard() {
         </div>
         <div className="flex gap-2">
           <Button onClick={() => router.push('/staff/add-sale')}>Add Sale</Button>
-          <Button variant="outline" onClick={() => router.push('/staff/export')}>Export</Button>
+          <Button variant="secondary" onClick={() => router.push('/staff/export')}>Export</Button>
         </div>
       </div>
 
