@@ -14,9 +14,9 @@ type RcpFormProps = {
 
 export const RcpForm: React.FC<RcpFormProps> = ({ values, onChange, errors, rcpPlans }) => {
   const tenureOptions = [
-    { value: 6, label: '6 Months' },
-    { value: 12, label: '12 Months' },
-    { value: 24, label: '24 Months' },
+    { value: '6', label: '6 Months' },
+    { value: '12', label: '12 Months' },
+    { value: '24', label: '24 Months' },
   ];
 
   return (
@@ -42,7 +42,7 @@ export const RcpForm: React.FC<RcpFormProps> = ({ values, onChange, errors, rcpP
         label="RCP Tenure"
         options={tenureOptions}
         value={values.rcpTenure || ''}
-        onChange={(e) => onChange('rcpTenure', parseInt(e.target.value, 10))}
+        onChange={(e) => onChange('rcpTenure', e.target.value)}
         error={errors.rcpTenure}
         placeholder="Select Tenure..."
       />

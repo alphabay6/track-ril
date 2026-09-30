@@ -6,9 +6,10 @@ import { Input } from '../ui/Input';
 type CounterFieldsProps = {
   values: any;
   onChange: (field: string, value: any) => void;
+  errors?: any;
 };
 
-export const CounterFields: React.FC<CounterFieldsProps> = ({ values, onChange }) => {
+export const CounterFields: React.FC<CounterFieldsProps> = ({ values, onChange, errors = {} }) => {
   return (
     <div className="space-y-4">
       <Input
@@ -16,6 +17,7 @@ export const CounterFields: React.FC<CounterFieldsProps> = ({ values, onChange }
         type="number"
         value={values.grValue || ''}
         onChange={(e) => onChange('grValue', parseFloat(e.target.value))}
+        error={errors.grValue}
         placeholder="0.00"
       />
       <Input
@@ -23,6 +25,7 @@ export const CounterFields: React.FC<CounterFieldsProps> = ({ values, onChange }
         type="number"
         value={values.leadsCount || ''}
         onChange={(e) => onChange('leadsCount', parseInt(e.target.value, 10))}
+        error={errors.leadsCount}
         placeholder="0"
       />
       <Input
@@ -30,6 +33,7 @@ export const CounterFields: React.FC<CounterFieldsProps> = ({ values, onChange }
         type="number"
         value={values.totalBillAmount || ''}
         onChange={(e) => onChange('totalBillAmount', parseFloat(e.target.value))}
+        error={errors.totalAmount || errors.totalBillAmount}
         placeholder="0.00"
       />
       <div className="w-full mb-4">

@@ -21,9 +21,9 @@ export const createSaleSchema = z.object({
 
   hasPhone: z.boolean().default(false),
   phoneBrand: z.string().nullable().optional(),
-  phoneModel: z.string().nullable().optional(),
+  phoneModel: z.string().trim().nullable().optional(),
   ean: z.string().nullable().optional(),
-  imei: z.string().nullable().optional(),
+  imei: z.string().trim().nullable().optional(),
   manualImei: z.boolean().default(false),
   phoneAmount: z.number().nonnegative().default(0),
 
@@ -40,14 +40,27 @@ export const createSaleSchema = z.object({
   grValue: z.number().nonnegative().default(0),
   leadsCount: z.number().int().nonnegative().default(0),
   notes: z.string().nullable().optional(),
-}).refine(data => {
-  if (data.hasPhone && !data.imei) return false;
-  return true;
-}, { message: 'IMEI is required for phone sales', path: ['imei'] })
-.refine(data => {
-  if (data.hasAttach && !data.attachType) return false;
-  return true;
-}, { message: 'Attach type is required for accessory sales', path: ['attachType'] });
+}).superRefine((data, context) => {
+  if (data.hasPhone) {
+    if (!data.phoneModel?.trim()) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: 'Model name is required', path: ['phoneModel'] });
+    }
+    if (!data.imei) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: 'IMEI is required for phone sales', path: ['imei'] });
+    } else if (!/^\d{15}$/.test(data.imei)) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: 'IMEI must be exactly 15 digits', path: ['imei'] });
+    }
+  }
+  if (data.hasAttach && !data.attachType) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'Attach type is required for accessory sales', path: ['attachType'] });
+  }
+  if (data.hasRcp && !data.rcpPlan) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'RCP plan is required', path: ['rcpPlan'] });
+  }
+  if (data.hasRcp && !data.rcpTenure) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'RCP tenure is required', path: ['rcpTenure'] });
+  }
+});
 
 export const createStaffSchema = z.object({
   name: z.string().min(1, 'Name is required'),

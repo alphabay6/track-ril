@@ -22,7 +22,6 @@ export default function AddSalePage() {
   const [values, setValues] = useState<any>({
     posNo: '',
     billNo: '',
-    brand: '',
     model: '',
     ean: '',
     imei: '',
@@ -54,7 +53,6 @@ export default function AddSalePage() {
     setValues({
       posNo: '',
       billNo: '',
-      brand: '',
       model: '',
       ean: '',
       imei: '',
@@ -87,7 +85,6 @@ export default function AddSalePage() {
         posNo: values.posNo,
         billNo: values.billNo,
         hasPhone,
-        phoneBrand: hasPhone ? values.brand : undefined,
         phoneModel: hasPhone ? values.model : undefined,
         ean: hasPhone ? values.ean : undefined,
         imei: hasPhone ? values.imei : undefined,
@@ -99,7 +96,7 @@ export default function AddSalePage() {
         hasRcp,
         rcpPlan: hasRcp ? values.rcpPlan : undefined,
         rcpAmount: hasRcp ? parseFloat(values.rcpAmount) || 0 : undefined,
-        rcpTenure: hasRcp ? parseInt(values.rcpTenure, 10) || 0 : undefined,
+        rcpTenure: hasRcp ? String(values.rcpTenure || '') : undefined,
         totalAmount: parseFloat(values.totalBillAmount) || 0,
         grValue: parseFloat(values.grValue) || 0,
         leadsCount: parseInt(values.leadsCount, 10) || 0,
@@ -113,7 +110,38 @@ export default function AddSalePage() {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to submit sale');
+      if (!res.ok) {
+        if (Array.isArray(data.issues)) {
+          const fieldLabels: Record<string, string> = {
+            posNo: 'POS No',
+            billNo: 'Bill No',
+            phoneModel: 'Model name',
+            imei: 'IMEI',
+            phoneAmount: 'Phone amount',
+            attachType: 'Attach type',
+            attachAmount: 'Attach amount',
+            rcpPlan: 'RCP plan',
+            rcpAmount: 'RCP amount',
+            rcpTenure: 'RCP tenure',
+            totalAmount: 'Total bill amount',
+            grValue: 'GR value',
+            leadsCount: 'Leads count',
+          };
+          const fieldErrors: Record<string, string> = {};
+          const messages = data.issues.map((issue: { field: string; message: string }) => {
+            const field = issue.field === 'phoneModel'
+              ? 'model'
+              : issue.field === 'totalAmount'
+                ? 'totalBillAmount'
+                : issue.field;
+            fieldErrors[field] = issue.message;
+            return `${fieldLabels[issue.field] || issue.field}: ${issue.message}`;
+          });
+          setErrors(fieldErrors);
+          throw new Error(messages.join(' '));
+        }
+        throw new Error(data.error || 'Failed to submit sale');
+      }
 
       showToast(`Sale added successfully! Tx ID: ${data.transactionId}`, 'success');
       resetForm();
@@ -153,31 +181,22 @@ export default function AddSalePage() {
   const phoneSteps = [
     {
       title: 'POS Details',
-      isValid: !!(values.posNo && values.billNo),
+      isValid: !!(values.posNo.trim() && values.billNo.trim()),
       component: (
         <div className="space-y-4">
-          <Input label="POS No" value={values.posNo} onChange={(e) => onChange('posNo', e.target.value)} required />
-          <Input label="Bill No" value={values.billNo} onChange={(e) => onChange('billNo', e.target.value)} required />
+          <Input label="POS No" value={values.posNo} onChange={(e) => onChange('posNo', e.target.value)} error={errors.posNo} required />
+          <Input label="Bill No" value={values.billNo} onChange={(e) => onChange('billNo', e.target.value)} error={errors.billNo} required />
         </div>
       ),
     },
     {
       title: 'Phone Details',
-      isValid: !!(values.brand && values.model && values.ean && values.imei),
+      isValid: !!(values.model.trim() && /^\d{15}$/.test(values.imei)),
       component: (
         <PhoneForm 
           values={values}
-          onChange={(f, v) => {
-            if (f === 'imei') {
-               // When IMEI changes from scan, we handle it in onScanComplete in PhoneForm but wait PhoneForm has onScanComplete which maps to onChange. Let's just track manualImei manually if needed, or default to false. PhoneForm passes value, we set it.
-               onChange(f, v);
-            } else {
-               onChange(f, v);
-            }
-          }}
+          onChange={onChange}
           errors={errors}
-          brands={[ { label: 'Apple', value: 'Apple' }, { label: 'Samsung', value: 'Samsung' } ]}
-          models={[ { label: 'iPhone 15', value: 'iPhone 15' }, { label: 'Galaxy S23', value: 'Galaxy S23' } ]}
         />
       ),
     },
@@ -213,18 +232,18 @@ export default function AddSalePage() {
     {
       title: 'Additional Counters',
       isValid: true,
-      component: <CounterFields values={values} onChange={onChange} />,
+      component: <CounterFields values={values} onChange={onChange} errors={errors} />,
     },
   ];
 
   const attachSteps = [
     {
       title: 'POS Details',
-      isValid: !!(values.posNo && values.billNo),
+      isValid: !!(values.posNo.trim() && values.billNo.trim()),
       component: (
         <div className="space-y-4">
-          <Input label="POS No" value={values.posNo} onChange={(e) => onChange('posNo', e.target.value)} required />
-          <Input label="Bill No" value={values.billNo} onChange={(e) => onChange('billNo', e.target.value)} required />
+          <Input label="POS No" value={values.posNo} onChange={(e) => onChange('posNo', e.target.value)} error={errors.posNo} required />
+          <Input label="Bill No" value={values.billNo} onChange={(e) => onChange('billNo', e.target.value)} error={errors.billNo} required />
         </div>
       ),
     },
@@ -254,7 +273,7 @@ export default function AddSalePage() {
     {
       title: 'Counters & Review',
       isValid: true,
-      component: <CounterFields values={values} onChange={onChange} />,
+      component: <CounterFields values={values} onChange={onChange} errors={errors} />,
     },
   ];
 

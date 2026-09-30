@@ -20,7 +20,13 @@ export async function POST(req: NextRequest) {
     const result = createSaleSchema.safeParse(body);
 
     if (!result.success) {
-      return NextResponse.json({ error: 'Invalid input parameters.', details: result.error.format() }, { status: 400 });
+      return NextResponse.json({
+        error: 'Please correct the highlighted sale fields.',
+        issues: result.error.issues.map((issue) => ({
+          field: issue.path.join('.'),
+          message: issue.message,
+        })),
+      }, { status: 400 });
     }
 
     const data = result.data;
