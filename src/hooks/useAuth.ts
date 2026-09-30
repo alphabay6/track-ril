@@ -11,6 +11,8 @@ export type User = {
   storeId?: string;
 };
 
+export const AUTH_USER_STORAGE_KEY = 'rd_tracker_user';
+
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -19,9 +21,11 @@ export function useAuth() {
   useEffect(() => {
     const fetchUser = () => {
       try {
-        const storedUser = localStorage.getItem('rd_tracker_user');
+        const storedUser = localStorage.getItem(AUTH_USER_STORAGE_KEY) || localStorage.getItem('user');
         if (storedUser) {
           setUser(JSON.parse(storedUser));
+          localStorage.setItem(AUTH_USER_STORAGE_KEY, storedUser);
+          localStorage.removeItem('user');
         } else {
           setUser(null);
         }

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
 import { useToast } from '@/hooks/useToast';
-import { useAuth } from '@/hooks/useAuth';
+import { AUTH_USER_STORAGE_KEY, useAuth } from '@/hooks/useAuth';
 
 export default function ChangePasswordPage() {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -55,7 +55,7 @@ export default function ChangePasswordPage() {
       // Update local storage
       if (user) {
         const updatedUser = { ...user, mustChangePassword: false };
-        localStorage.setItem('user', JSON.stringify(updatedUser));
+        localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(updatedUser));
         router.push(updatedUser.role === 'ADMIN' ? '/admin/dashboard' : '/staff/dashboard');
       }
     } catch (err: any) {

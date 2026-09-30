@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { requireAuth } from '@/lib/auth';
+import { createSession, requireAuth } from '@/lib/auth';
 import { verifyPassword, hashPassword } from '@/lib/password';
 import { createAuditLog } from '@/lib/audit';
+import { cookies } from 'next/headers';
 
 export async function POST(req: NextRequest) {
   try {
@@ -38,6 +39,14 @@ export async function POST(req: NextRequest) {
     await db.execute({
       sql: `UPDATE users SET password_hash = ?, must_change_password = 0, updated_at = ? WHERE id = ?`,
       args: [newPasswordHash, timestamp, session.userId]
+    });
+
+    const token = await createSession({ ...session, mustChangePassword: false });
+    cookies().set('session', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
     });
 
     const ipAddress = req.headers.get('x-forwarded-for') || req.ip || '127.0.0.1';

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
 import { useToast } from '@/hooks/useToast';
+import { AUTH_USER_STORAGE_KEY } from '@/hooks/useAuth';
 
 export default function LoginPage() {
   const [employeeId, setEmployeeId] = useState('');
@@ -31,7 +32,7 @@ export default function LoginPage() {
         throw new Error(data.error || 'Login failed');
       }
 
-      localStorage.setItem('user', JSON.stringify(data.user));
+      localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(data.user));
       
       if (data.user.mustChangePassword) {
         router.push('/change-password');
