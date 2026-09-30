@@ -11,7 +11,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     if (!status) return NextResponse.json({ error: 'Missing status' }, { status: 400 });
     
     await db.execute({
-      sql: 'UPDATE phone_models SET status = ?, updated_at = datetime("now") WHERE id = ?',
+      sql: "UPDATE phone_models SET status = ?, updated_at = datetime('now') WHERE id = ?",
       args: [status, params.id]
     });
     

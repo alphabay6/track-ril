@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     if (!code || !name) return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     
     await db.execute({
-      sql: 'INSERT INTO stores (id, code, name, status, created_at, updated_at) VALUES (?, ?, ?, ?, datetime("now"), datetime("now"))',
+      sql: "INSERT INTO stores (id, code, name, status, created_at, updated_at) VALUES (?, ?, ?, ?, datetime('now'), datetime('now'))",
       args: [crypto.randomUUID(), code, name, 'ACTIVE']
     });
     

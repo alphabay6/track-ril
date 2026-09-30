@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     if (!name || amount === undefined || tenureMonths === undefined) return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     
     await db.execute({
-      sql: 'INSERT INTO rcp_plans (id, name, amount, tenure_months, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, datetime("now"), datetime("now"))',
+      sql: "INSERT INTO rcp_plans (id, name, amount, tenure_months, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now'), datetime('now'))",
       args: [crypto.randomUUID(), name, amount, tenureMonths, 'ACTIVE']
     });
     

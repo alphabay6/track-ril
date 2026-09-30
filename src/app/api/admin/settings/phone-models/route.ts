@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     if (!brand || !name) return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     
     await db.execute({
-      sql: 'INSERT INTO phone_models (id, brand, name, status, created_at, updated_at) VALUES (?, ?, ?, ?, datetime("now"), datetime("now"))',
+      sql: "INSERT INTO phone_models (id, brand, name, status, created_at, updated_at) VALUES (?, ?, ?, ?, datetime('now'), datetime('now'))",
       args: [crypto.randomUUID(), brand, name, 'ACTIVE']
     });
     
